@@ -2930,3 +2930,33 @@ The accepted implementation is promoted into canonical
 source ahead of secondary hardware deployment.
 
 See docs/journal/2026-12-01.md.
+
+## 2026-12-01 — Fleet Connectivity and VPN Indicator
+
+Established authenticated SSH access from canonical Z890
+to ASUS, EliteBook and Pavilion SableLinux installations.
+
+Corrected Waybar VPN status detection using active relay
+reachability and automatic WireGuard interface discovery.
+
+Resolved interface enumeration exception during tunnel
+shutdown testing.
+
+Operator accepted corrected network indicator.
+
+See docs/journal/2026-12-01.md.
+
+## 2026-12-01 — Fleet Connectivity and VPN Indicator
+
+Established authenticated SSH access from canonical Z890
+to ASUS, EliteBook and Pavilion SableLinux installations.
+
+Corrected Waybar VPN status detection using active relay
+reachability and automatic WireGuard interface discovery.
+
+Resolved interface enumeration exception during tunnel
+shutdown testing.
+
+Operator accepted corrected network indicator.
+
+See docs/journal/2026-12-01.md.
