@@ -2960,3 +2960,16 @@ shutdown testing.
 Operator accepted corrected network indicator.
 
 See docs/journal/2026-12-01.md.
+
+## 2026-12-01 — Canonical Fleet Desktop Migration
+
+Successfully established canonical SSH-based desktop
+deployment from Z890 to ASUS, EliteBook and Pavilion.
+
+Implemented Git-derived deployment artifacts, SHA256
+verification, destination-specific configuration integration,
+headless Sway validation and rollback checkpoints.
+
+Operator reported successful completion of fleet migration.
+
+See docs/engineering/fleet-desktop-deployment.md.

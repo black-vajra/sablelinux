@@ -1,0 +1,431 @@
+#!/bin/bash
+# SableLinux canonical desktop deployment
+# Version 0.1.0
+
+set -euo pipefail
+umask 077
+
+fail() {
+    echo "FAIL: $*" >&2
+    exit 1
+}
+
+host="${1:-}"
+repo="$HOME/sablelinux"
+
+case "$host" in
+    sable-asus|sable-elite|sable-hp) ;;
+    *) fail "Usage: sable-desktop-deploy sable-asus|sable-elite|sable-hp" ;;
+esac
+
+test "$(hostname)" = SableLinux \
+    || fail "Run from canonical Z890"
+
+cd "$repo"
+
+test "$(git branch --show-current)" = development
+
+git diff --quiet \
+    || fail "Canonical tracked changes exist"
+
+git diff --cached --quiet \
+    || fail "Canonical staged changes exist"
+
+git fetch origin
+
+commit=$(git rev-parse HEAD)
+
+test "$commit" = "$(git rev-parse origin/development)" \
+    || fail "Canonical checkpoint is not published"
+
+echo "=== CANONICAL SOURCE ==="
+echo "Commit: $commit"
+echo "Destination: $host"
+
+stage=$(mktemp -d)
+
+trap 'rm -rf "$stage"' EXIT
+
+git archive "$commit" \
+    configs/desktop/sway/config \
+    configs/desktop/waybar/config \
+    configs/desktop/waybar/style.css \
+    configs/desktop/waybar/sable-workspace-control \
+    configs/desktop/waybar/sable-window-control \
+    configs/desktop/waybar/sable-network-status |
+    tar -xf - -C "$stage"
+
+printf '%s\n' "$commit" > "$stage/COMMIT"
+
+cat > "$stage/deploy.py" <<'PY'
+#!/usr/bin/env python3
+
+import ast
+import hashlib
+import json
+import os
+from pathlib import Path
+import re
+import shutil
+import subprocess
+import tempfile
+import time
+
+stage = Path(__file__).resolve().parent
+home = Path.home()
+
+canonical = stage / "configs/desktop"
+waybar = canonical / "waybar"
+
+commit = (stage / "COMMIT").read_text().strip()
+
+def fail(message):
+    raise SystemExit(f"FAIL: {message}")
+
+def digest(path):
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+def atomic_install(source, target, mode):
+    temporary = target.with_name(target.name + ".deploy-new")
+
+    shutil.copyfile(source, temporary)
+    temporary.chmod(mode)
+    temporary.replace(target)
+
+# --------------------------------------------------
+# Preserve destination-specific Sway configuration
+# --------------------------------------------------
+
+sway_target = home / ".config/sway/config"
+text = sway_target.read_text()
+
+canonical_sway = (canonical / "sway/config").read_text()
+
+for number in range(1, 11):
+    key = str(number % 10)
+
+    for modifier, old_command, action in (
+        ("", rf"workspace number \$ws{number}", "select"),
+        (
+            r"\+Shift",
+            rf"move container to workspace number \$ws{number}",
+            "move",
+        ),
+    ):
+        prefix = (
+            rf"(?m)^([ \t]*bindsym[ \t]+"
+            rf"\$mod{modifier}\+{key})"
+        )
+
+        new_pattern = (
+            prefix
+            + rf"[ \t]+exec[ \t]+.*"
+            + rf"sable-workspace-control.*"
+            + rf"[ \t]+{action}[ \t]+{number}[ \t]*$"
+        )
+
+        matches = list(re.finditer(new_pattern, canonical_sway))
+
+        if len(matches) != 1:
+            fail(f"Missing canonical binding: {action} {number}")
+
+        replacement = matches[0].group(0)
+
+        if len(list(re.finditer(new_pattern, text))) == 1:
+            text = re.sub(
+                new_pattern,
+                lambda _: replacement,
+                text,
+            )
+        else:
+            text, count = re.subn(
+                prefix + rf"[ \t]+{old_command}[ \t]*$",
+                lambda _: replacement,
+                text,
+            )
+
+            if count != 1:
+                fail(f"Unexpected destination binding: {action} {number}")
+
+(stage / "candidate-sway").write_text(text)
+
+print("PASS: Twenty workspace bindings integrated")
+
+# --------------------------------------------------
+# Preserve destination-specific upper Waybar settings
+# --------------------------------------------------
+
+bar_target = home / ".config/waybar/config"
+
+config = json.loads(bar_target.read_text())
+source = json.loads((waybar / "config").read_text())
+
+modules = config["modules-left"]
+
+desktop_modules = [
+    f"custom/desktop{i}" for i in range(1, 11)
+]
+
+if modules.count("sway/workspaces") == 1:
+    position = modules.index("sway/workspaces")
+    modules[position:position + 1] = desktop_modules
+
+elif all(modules.count(name) == 1 for name in desktop_modules):
+    pass
+
+else:
+    fail("Unexpected destination workspace module layout")
+
+config.pop("sway/workspaces", None)
+
+for name in desktop_modules:
+    config[name] = source[name]
+
+config["custom/workspace-label"] = source["custom/workspace-label"]
+
+(stage / "candidate-waybar").write_text(
+    json.dumps(config, indent=4) + "\n"
+)
+
+print("PASS: Persistent desktop indicators integrated")
+
+# --------------------------------------------------
+# Preserve existing destination styling
+# --------------------------------------------------
+
+css_target = home / ".config/waybar/style.css"
+
+css = css_target.read_text()
+canonical_css = (waybar / "style.css").read_text()
+
+marker = "/* SableLinux session-persistent desktops */"
+
+if canonical_css.count(marker) != 1:
+    fail("Canonical desktop CSS marker missing")
+
+desktop_css = canonical_css.split(marker, 1)[1]
+
+if marker in css:
+    if css.split(marker, 1)[1].strip() != desktop_css.strip():
+        fail("Existing desktop CSS requires manual reconciliation")
+else:
+    css = css.rstrip() + "\n\n" + marker + desktop_css
+
+(stage / "candidate-css").write_text(css)
+
+print("PASS: Persistent desktop styling integrated")
+
+# --------------------------------------------------
+# Explicit installation inventory
+# --------------------------------------------------
+
+files = [
+    (
+        stage / "candidate-sway",
+        sway_target,
+        0o644,
+    ),
+    (
+        stage / "candidate-waybar",
+        bar_target,
+        0o644,
+    ),
+    (
+        stage / "candidate-css",
+        css_target,
+        0o644,
+    ),
+]
+
+for name in (
+    "sable-workspace-control",
+    "sable-window-control",
+    "sable-network-status",
+):
+    source = waybar / name
+
+    ast.parse(source.read_text())
+
+    files.append((
+        source,
+        home / ".local/bin" / name,
+        0o755,
+    ))
+
+print("PASS: Controller syntax validation")
+
+# --------------------------------------------------
+# Validate configuration before installation
+# --------------------------------------------------
+
+runtime = Path(f"/run/user/{os.getuid()}")
+
+if not runtime.is_dir():
+    fail(f"Runtime directory unavailable: {runtime}")
+
+if runtime.stat().st_uid != os.getuid():
+    fail(f"Runtime directory ownership mismatch: {runtime}")
+
+environment = os.environ.copy()
+
+environment.update({
+    "XDG_RUNTIME_DIR": str(runtime),
+    "WLR_BACKENDS": "headless",
+    "WLR_RENDERER": "pixman",
+    "WLR_LIBINPUT_NO_DEVICES": "1",
+})
+
+subprocess.run(
+    ["sway", "-C", "-c", str(stage / "candidate-sway")],
+    check=True,
+    timeout=30,
+    env=environment,
+)
+
+print("PASS: Sway configuration validation")
+
+# --------------------------------------------------
+# Create destination rollback checkpoint
+# --------------------------------------------------
+
+backup = Path(tempfile.mkdtemp(
+    prefix="sable-desktop-backup-",
+    dir=home,
+))
+
+inventory = []
+
+for index, (source, target, mode) in enumerate(files):
+
+    saved = backup / f"original-{index}"
+
+    existed = target.exists()
+
+    if existed:
+        shutil.copy2(target, saved)
+
+    inventory.append({
+        "target": str(target),
+        "backup": saved.name,
+        "existed": existed,
+        "original_sha256": digest(saved) if existed else None,
+        "deployed_sha256": digest(source),
+    })
+
+(backup / "manifest.json").write_text(
+    json.dumps({
+        "canonical_commit": commit,
+        "files": inventory,
+    }, indent=2) + "\n"
+)
+
+rollback = backup / "rollback.py"
+
+rollback.write_text('''#!/usr/bin/env python3
+import hashlib
+import json
+from pathlib import Path
+import shutil
+
+backup = Path(__file__).resolve().parent
+manifest = json.loads((backup / "manifest.json").read_text())
+
+for entry in manifest["files"]:
+    if entry["existed"]:
+        saved = backup / entry["backup"]
+        checksum = hashlib.sha256(saved.read_bytes()).hexdigest()
+
+        if checksum != entry["original_sha256"]:
+            raise SystemExit(f"FAIL: Backup checksum mismatch: {saved}")
+
+for entry in manifest["files"]:
+    target = Path(entry["target"])
+
+    if entry["existed"]:
+        temporary = target.with_name(target.name + ".rollback-new")
+        shutil.copy2(backup / entry["backup"], temporary)
+        temporary.replace(target)
+    else:
+        target.unlink(missing_ok=True)
+
+print("PASS: Original desktop files restored")
+print("Start a fresh graphical session to activate them")
+''')
+
+rollback.chmod(0o700)
+
+print(f"PASS: Rollback checkpoint: {backup}", flush=True)
+
+# --------------------------------------------------
+# Install and verify
+# --------------------------------------------------
+
+try:
+    for source, target, mode in files:
+        atomic_install(source, target, mode)
+
+        if digest(source) != digest(target):
+            fail(f"Checksum mismatch: {target}")
+
+        print(f"PASS: {target}")
+
+    subprocess.run(
+        [str(home / ".local/bin/sable-network-status"), "vpn"],
+        check=True,
+        timeout=15,
+    )
+
+    subprocess.run(
+        [str(home / ".local/bin/sable-network-status"), "lan"],
+        check=True,
+        timeout=15,
+    )
+
+except BaseException:
+    print("Installation failed; restoring original files")
+    subprocess.run(["python3", str(rollback)], check=True)
+    raise
+
+print()
+print(f"Canonical commit: {commit}")
+print(f"Rollback command: python3 {rollback}")
+print("PASS: Canonical desktop deployment complete")
+print("READY: Activate through a fresh graphical session")
+PY
+
+(
+    cd "$stage"
+
+    find configs -type f -print0 |
+        sort -z |
+        xargs -0 sha256sum
+
+    sha256sum COMMIT deploy.py
+
+) > "$stage/SHA256SUMS"
+
+echo
+echo "=== TRANSFER AND VERIFY DEPLOYMENT ==="
+
+tar -czf - -C "$stage" . |
+ssh -o BatchMode=yes \
+    -o StrictHostKeyChecking=yes \
+    "$host" '
+        set -eu
+        umask 077
+
+        stage=$(mktemp -d)
+
+        trap '\''rm -rf "$stage"'\'' EXIT
+
+        tar -xzf - -C "$stage"
+
+        cd "$stage"
+
+        sha256sum -c SHA256SUMS
+
+        python3 deploy.py
+    '
+
+echo
+echo "PASS: Deployment to $host completed"
