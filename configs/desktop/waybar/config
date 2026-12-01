@@ -3,74 +3,84 @@
     "position": "top",
     "height": 32,
     "spacing": 6,
-
-    "modules-left": ["sway/workspaces", "custom/workspace-label", "sway/mode"],
-    "modules-center": ["clock"],
+    "modules-left": [
+        "custom/desktop1",
+        "custom/desktop2",
+        "custom/desktop3",
+        "custom/desktop4",
+        "custom/desktop5",
+        "custom/desktop6",
+        "custom/desktop7",
+        "custom/desktop8",
+        "custom/desktop9",
+        "custom/desktop10",
+        "custom/workspace-label",
+        "sway/mode"
+    ],
+    "modules-center": [
+        "clock"
+    ],
     "custom/power": {
-        "format": "⏻",
+        "format": "\u23fb",
         "tooltip": true,
         "tooltip-format": "Power and session",
         "on-click": "$HOME/.local/bin/sable-power-menu"
     },
-        "custom/temperature": {
-        "format": " {}",
+    "custom/temperature": {
+        "format": "\uf2c9 {}",
         "exec": "$HOME/.local/bin/sable-sensors",
         "return-type": "json",
         "interval": 2,
         "tooltip": true,
         "on-click": "$HOME/.local/bin/sable-sensors --menu"
     },
-    "modules-right": ["custom/vpn", "custom/lan", "pulseaudio", "cpu", "memory", "custom/temperature", "keyboard-state", "battery", "custom/power"],
-
+    "modules-right": [
+        "custom/vpn",
+        "custom/lan",
+        "pulseaudio",
+        "cpu",
+        "memory",
+        "custom/temperature",
+        "keyboard-state",
+        "battery",
+        "custom/power"
+    ],
     "custom/workspace-label": {
-        "format": "▾",
-        "tooltip-format": "Label the focused workspace",
-        "on-click": "$HOME/.local/bin/sable-workspace-label"
+        "format": "\u25be",
+        "tooltip-format": "Manage the focused desktop",
+        "on-click": "\"$HOME/.local/bin/sable-workspace-control\" menu"
     },
-    "sway/workspaces": {
-        "disable-scroll": true,
-        "all-outputs": true,
-        "format": "{name}"
-    },
-
     "sway/mode": {
-        "format": "  {}"
+        "format": "\uf071  {}"
     },
-
     "sway/window": {
         "max-length": 60
     },
-
     "clock": {
         "timezone": "America/New_York",
-        "format": "  {:%Y-%m-%d  %H:%M:%S}",
+        "format": "\uf017  {:%Y-%m-%d  %H:%M:%S}",
         "interval": 1,
         "tooltip": false
     },
-
     "cpu": {
-        "format": "  {usage}%",
+        "format": "\uf2db  {usage}%",
         "interval": 2
     },
-
     "memory": {
-        "format": "  {}%",
+        "format": "\uf538  {}%",
         "interval": 5
     },
-
     "temperature": {
         "critical-threshold": 85,
-        "format": "  {temperatureC}°C"
+        "format": "\uf2c9  {temperatureC}\u00b0C"
     },
-
     "custom/vpn": {
         "exec": "$HOME/.local/bin/sable-network-status vpn",
         "interval": 10,
         "return-type": "json",
-        "format": " {}",
+        "format": "\uf6ff {}",
         "tooltip": true
     },
-
     "custom/lan": {
         "exec": "$HOME/.local/bin/sable-network-status lan",
         "interval": 10,
@@ -78,31 +88,124 @@
         "format": "{}",
         "tooltip": true
     },
-
     "battery": {
         "format": "{icon} {capacity}%",
-        "format-icons": ["", "", "", "", ""],
+        "format-icons": [
+            "\uf244",
+            "\uf243",
+            "\uf242",
+            "\uf241",
+            "\uf240"
+        ],
         "full-at-plugged": true,
         "tooltip": true,
         "tooltip-format": "Battery charge: {capacity}%",
-        "tooltip-format-charging": "Battery charge: {capacity}% · Plugged in (charging)",
-        "tooltip-format-plugged": "Battery charge: {capacity}% · Plugged in",
-        "tooltip-format-discharging": "Battery charge: {capacity}% · Unplugged"
+        "tooltip-format-charging": "Battery charge: {capacity}% \u00b7 Plugged in (charging)",
+        "tooltip-format-plugged": "Battery charge: {capacity}% \u00b7 Plugged in",
+        "tooltip-format-discharging": "Battery charge: {capacity}% \u00b7 Unplugged"
     },
-
     "pulseaudio": {
-        "format": "  {volume}%",
-        "format-muted": "  muted",
+        "format": "\uf028  {volume}%",
+        "format-muted": "\uf026  muted",
         "on-click": "pactl set-sink-mute @DEFAULT_SINK@ toggle"
     },
-
     "keyboard-state": {
         "capslock": true,
         "numlock": true,
-        "format": "  {name} {icon}",
+        "format": "\uf11c  {name} {icon}",
         "format-icons": {
             "locked": "on",
             "unlocked": ""
         }
+    },
+    "custom/desktop1": {
+        "exec": "\"$HOME/.local/bin/sable-workspace-control\" status 1",
+        "return-type": "json",
+        "format": "{}",
+        "interval": 1,
+        "hide-empty-text": true,
+        "tooltip": true,
+        "on-click": "\"$HOME/.local/bin/sable-workspace-control\" select 1"
+    },
+    "custom/desktop2": {
+        "exec": "\"$HOME/.local/bin/sable-workspace-control\" status 2",
+        "return-type": "json",
+        "format": "{}",
+        "interval": 1,
+        "hide-empty-text": true,
+        "tooltip": true,
+        "on-click": "\"$HOME/.local/bin/sable-workspace-control\" select 2"
+    },
+    "custom/desktop3": {
+        "exec": "\"$HOME/.local/bin/sable-workspace-control\" status 3",
+        "return-type": "json",
+        "format": "{}",
+        "interval": 1,
+        "hide-empty-text": true,
+        "tooltip": true,
+        "on-click": "\"$HOME/.local/bin/sable-workspace-control\" select 3"
+    },
+    "custom/desktop4": {
+        "exec": "\"$HOME/.local/bin/sable-workspace-control\" status 4",
+        "return-type": "json",
+        "format": "{}",
+        "interval": 1,
+        "hide-empty-text": true,
+        "tooltip": true,
+        "on-click": "\"$HOME/.local/bin/sable-workspace-control\" select 4"
+    },
+    "custom/desktop5": {
+        "exec": "\"$HOME/.local/bin/sable-workspace-control\" status 5",
+        "return-type": "json",
+        "format": "{}",
+        "interval": 1,
+        "hide-empty-text": true,
+        "tooltip": true,
+        "on-click": "\"$HOME/.local/bin/sable-workspace-control\" select 5"
+    },
+    "custom/desktop6": {
+        "exec": "\"$HOME/.local/bin/sable-workspace-control\" status 6",
+        "return-type": "json",
+        "format": "{}",
+        "interval": 1,
+        "hide-empty-text": true,
+        "tooltip": true,
+        "on-click": "\"$HOME/.local/bin/sable-workspace-control\" select 6"
+    },
+    "custom/desktop7": {
+        "exec": "\"$HOME/.local/bin/sable-workspace-control\" status 7",
+        "return-type": "json",
+        "format": "{}",
+        "interval": 1,
+        "hide-empty-text": true,
+        "tooltip": true,
+        "on-click": "\"$HOME/.local/bin/sable-workspace-control\" select 7"
+    },
+    "custom/desktop8": {
+        "exec": "\"$HOME/.local/bin/sable-workspace-control\" status 8",
+        "return-type": "json",
+        "format": "{}",
+        "interval": 1,
+        "hide-empty-text": true,
+        "tooltip": true,
+        "on-click": "\"$HOME/.local/bin/sable-workspace-control\" select 8"
+    },
+    "custom/desktop9": {
+        "exec": "\"$HOME/.local/bin/sable-workspace-control\" status 9",
+        "return-type": "json",
+        "format": "{}",
+        "interval": 1,
+        "hide-empty-text": true,
+        "tooltip": true,
+        "on-click": "\"$HOME/.local/bin/sable-workspace-control\" select 9"
+    },
+    "custom/desktop10": {
+        "exec": "\"$HOME/.local/bin/sable-workspace-control\" status 10",
+        "return-type": "json",
+        "format": "{}",
+        "interval": 1,
+        "hide-empty-text": true,
+        "tooltip": true,
+        "on-click": "\"$HOME/.local/bin/sable-workspace-control\" select 10"
     }
 }

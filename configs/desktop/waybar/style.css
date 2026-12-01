@@ -119,3 +119,92 @@ window#waybar {
 #custom-vpn.up { color: #42d392; }
 #custom-vpn.down { color: #ff646a; font-weight: bold; }
 #custom-lan { color: #84caff; }
+
+
+/* SableLinux session-persistent desktops */
+
+#custom-desktop1,
+#custom-desktop2,
+#custom-desktop3,
+#custom-desktop4,
+#custom-desktop5,
+#custom-desktop6,
+#custom-desktop7,
+#custom-desktop8,
+#custom-desktop9,
+#custom-desktop10 {
+    margin: 6px 2px;
+    padding: 0 8px;
+    border-radius: 6px;
+    background: #12121a;
+    color: #6b7280;
+    border: 1px solid #27273a;
+}
+
+#custom-desktop1.focused,
+#custom-desktop2.focused,
+#custom-desktop3.focused,
+#custom-desktop4.focused,
+#custom-desktop5.focused,
+#custom-desktop6.focused,
+#custom-desktop7.focused,
+#custom-desktop8.focused,
+#custom-desktop9.focused,
+#custom-desktop10.focused {
+    color: #f5f3ff;
+    background: #4c1d95;
+}
+
+#custom-desktop1.active,
+#custom-desktop2.active,
+#custom-desktop3.active,
+#custom-desktop4.active,
+#custom-desktop5.active,
+#custom-desktop6.active,
+#custom-desktop7.active,
+#custom-desktop8.active,
+#custom-desktop9.active,
+#custom-desktop10.active {
+    color: #d1d5db;
+}
+
+#custom-desktop1.remembered,
+#custom-desktop2.remembered,
+#custom-desktop3.remembered,
+#custom-desktop4.remembered,
+#custom-desktop5.remembered,
+#custom-desktop6.remembered,
+#custom-desktop7.remembered,
+#custom-desktop8.remembered,
+#custom-desktop9.remembered,
+#custom-desktop10.remembered {
+    color: #6b7280;
+}
+
+#custom-desktop1.urgent,
+#custom-desktop2.urgent,
+#custom-desktop3.urgent,
+#custom-desktop4.urgent,
+#custom-desktop5.urgent,
+#custom-desktop6.urgent,
+#custom-desktop7.urgent,
+#custom-desktop8.urgent,
+#custom-desktop9.urgent,
+#custom-desktop10.urgent {
+    color: #ffffff;
+    background: #991b1b;
+}
+
+#custom-desktop1:hover,
+#custom-desktop2:hover,
+#custom-desktop3:hover,
+#custom-desktop4:hover,
+#custom-desktop5:hover,
+#custom-desktop6:hover,
+#custom-desktop7:hover,
+#custom-desktop8:hover,
+#custom-desktop9:hover,
+#custom-desktop10:hover {
+    color: #ffffff;
+    background: #312e81;
+}

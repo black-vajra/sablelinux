@@ -19,6 +19,7 @@ FILES = {
     ".config/fuzzel/fuzzel.ini": ("configs/desktop/fuzzel/fuzzel.ini", 0o644),
     ".local/bin/sable-power-menu": ("configs/desktop/waybar/sable-power-menu", 0o755),
     ".local/bin/sable-workspace-label": ("configs/desktop/waybar/sable-workspace-label", 0o755),
+    ".local/bin/sable-workspace-control": ("configs/desktop/waybar/sable-workspace-control", 0o755),
     ".local/bin/sable-sensors": ("configs/desktop/waybar/sable-sensors", 0o755),
     ".local/bin/sable-network-status": ("configs/desktop/waybar/sable-network-status", 0o755),
 }

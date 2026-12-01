@@ -609,6 +609,10 @@ install -D -m 0755 \
     "$REPO/configs/desktop/waybar/sable-workspace-label" \
     "$ROOTFS/home/sable/.local/bin/sable-workspace-label"
 
+install -D -m 0755 \
+    "$REPO/configs/desktop/waybar/sable-workspace-control" \
+    "$ROOTFS/home/sable/.local/bin/sable-workspace-control"
+
 install -D -m 0644 \
     "$REPO/configs/desktop/fuzzel/fuzzel.ini" \
     "$ROOTFS/home/sable/.config/fuzzel/fuzzel.ini"
@@ -962,6 +966,11 @@ cmp -s \
     "$REPO/configs/desktop/waybar/sable-workspace-label" \
     "$ROOTFS/home/sable/.local/bin/sable-workspace-label" ||
     die "injected workspace label helper does not match repository"
+
+cmp -s \
+    "$REPO/configs/desktop/waybar/sable-workspace-control" \
+    "$ROOTFS/home/sable/.local/bin/sable-workspace-control" ||
+    die "injected workspace controller does not match repository"
 
 cmp -s \
     "$REPO/configs/desktop/waybar/sable-network-status" \

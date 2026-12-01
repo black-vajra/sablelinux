@@ -23,6 +23,8 @@ FILES = {
     ".local/bin/sable-power-menu": "configs/desktop/waybar/sable-power-menu",
     ".local/bin/sable-workspace-label":
         "configs/desktop/waybar/sable-workspace-label",
+    ".local/bin/sable-workspace-control":
+        "configs/desktop/waybar/sable-workspace-control",
     ".local/bin/sable-sensors": "configs/desktop/waybar/sable-sensors",
     ".local/bin/sable-network-status":
         "configs/desktop/waybar/sable-network-status",

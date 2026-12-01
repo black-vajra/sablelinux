@@ -4,6 +4,7 @@
 import fcntl
 import json
 import os
+import re
 from pathlib import Path
 import subprocess
 import sys
@@ -23,6 +24,24 @@ def sway(*args):
     return json.loads(subprocess.check_output(
         ["swaymsg", "-r", *args], text=True
     ))
+
+
+def workspace_identity(value):
+    """Normalize numbered desktops and legacy saved names."""
+    if value is None:
+        return None
+
+    value = str(value)
+
+    match = re.fullmatch(
+        r"([1-9]|10)(?::.*)?",
+        value,
+    )
+
+    if match:
+        return match.group(1)
+
+    return value
 
 
 def current_workspace():
@@ -82,7 +101,7 @@ def execute(window, command):
 
 def hide(window, workspace, state):
     key = str(window["id"])
-    state[key] = workspace
+    state[key] = workspace_identity(workspace)
     save_state(state)
 
     try:
@@ -141,7 +160,9 @@ def main():
         w for w in windows
         if w["app"] == app
         and w["workspace"] == "__i3_scratch"
-        and state.get(str(w["id"])) == workspace
+        and workspace_identity(
+            state.get(str(w["id"]))
+        ) == workspace_identity(workspace)
     ]
 
     info = APPS[app]

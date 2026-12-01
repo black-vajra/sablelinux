@@ -2915,3 +2915,18 @@ Operator approved persistent desktop development as the
 next independent engineering task.
 
 See docs/journal/2026-12-01.md.
+
+## 2026-12-01 — Persistent Desktop Management
+
+Implemented and obtained operator acceptance of persistent,
+named, operator-managed virtual desktops.
+
+Integrated workspace creation, selection, naming, removal
+and stable hidden-application associations.
+
+Extended mouse-driven management and menu interaction.
+
+The accepted implementation is promoted into canonical
+source ahead of secondary hardware deployment.
+
+See docs/journal/2026-12-01.md.
