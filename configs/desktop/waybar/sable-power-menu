@@ -19,11 +19,7 @@ case "$choice" in
     *) exit 0 ;;
 esac
 
-if [ "${SABLE_LIVE_SESSION:-}" = 1 ]; then
-    set -- sudo -n systemctl "$action"
-else
-    set -- systemctl "$action"
-fi
+set -- sudo -n /usr/bin/systemctl "$action"
 
 if ! error=$("$@" 2>&1); then
     printf '%s failed: %s\n' "$choice" "$error" >&2
