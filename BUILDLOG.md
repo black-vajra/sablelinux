@@ -2898,3 +2898,20 @@ runtime state and reconcile fleet SSH, VPN and desktop
 behavior.
 
 No canonical kernel or release artifact was modified.
+
+## 2026-12-01 — Canonical desktop controller recovery
+
+Resolved redundant physical display connectivity on Z890.
+
+Recovered and SHA256-verified the workspace-aware ASUS
+application controller.
+
+Validated application launching and hide/restore behavior
+on canonical Z890 SableLinux.
+
+Promoted the recovered implementation into canonical source.
+
+Operator approved persistent desktop development as the
+next independent engineering task.
+
+See docs/journal/2026-12-01.md.
