@@ -394,3 +394,46 @@ verification.
 This checkpoint supplements earlier dated engineering observations.
 It does not constitute a fresh canonical Z890 system audit or close
 the remaining ISO release gates.
+
+## Fleet reconciliation checkpoint — 2026-12-01
+
+GitHub, Kubuntu and the mounted canonical Z890 checkout
+were verified at cde5574 before this documentation update.
+
+Canonical tracked files were clean.
+
+Untracked configs/boot/z890-menu.cfg remains preserved
+pending bootloader provenance review.
+
+Pavilion administrative networking remains documented
+at 340cfb6. Full-tunnel networking and associated canonical
+kernel corrections remain outstanding.
+
+Host-specific thermal maintenance is documented at cde5574.
+Subsequent testing and present runtime state require
+independent verification.
+
+EliteBook Qualcomm wireless recovery is already documented.
+Portable release integration remains pending.
+
+The operator reported working launch, hide and restore
+behavior from ASUS lower Waybar application buttons.
+
+Inspection established that the tracked controller contains
+no application-launching logic. Installed implementation
+comparison is required to establish the divergence source.
+
+Immediate engineering priority: reconcile fleet networking
+and desktop configuration before further development.
+
+The operator approved Controlled Engineering Initiative:
+additional functionality must be proposed and approved
+before expanding the agreed development scope.
+
+References:
+
+- docs/journal/2026-12-01.md
+- docs/engineering/ai-assisted-development-policy.md
+
+No new canonical artifact or release acceptance gate
+is claimed.

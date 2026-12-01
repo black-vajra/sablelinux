@@ -255,3 +255,22 @@ included in this public repository commit.
 ## BOINC source revision
 
     e4832289694f26db4d72fa3077260cc7d467ab56
+
+## Reconciliation checkpoint — 2026-12-01
+
+Subsequent November 28 testing included temporary deactivation
+of the CPU frequency guard timer and restoration of the CPU
+policy maximum for controlled thermal investigation.
+
+The earlier recorded frequency restriction and service
+enablement state must therefore be treated as historical
+observations rather than current verified configuration.
+
+The final results of subsequent extended thermal tests,
+current CPU frequency limits and Thermal Guardian protection
+state require independent verification.
+
+The conditional mitigation remains host-specific.
+
+No generic SableLinux kernel, CPU frequency or thermal
+management policy is established by this maintenance record.

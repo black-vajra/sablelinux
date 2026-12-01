@@ -2862,3 +2862,39 @@ Next fleet target: ASUS.
 
 No canonical kernel or release artifact was modified during this
 documentation and physical validation session.
+
+## 2026-12-01 — Fleet reconciliation and AI development policy
+
+Verified matching repository checkpoints across GitHub,
+Kubuntu and mounted canonical Z890 SableLinux.
+
+Preserved the untracked canonical boot-menu configuration.
+
+Reviewed existing Pavilion networking, Z890 thermal
+maintenance and EliteBook wireless recovery documentation.
+
+Supplemented the thermal maintenance record to distinguish
+historical frequency limits from current verified state.
+
+Recorded operator-observed ASUS lower Waybar launch,
+hide and restore functionality.
+
+Source inspection confirmed that the tracked window
+controller contains no application-launching logic.
+
+Installed implementation provenance remains under review.
+
+Established operator-approved Controlled Engineering
+Initiative: propose additional functionality and obtain
+approval before expanding implementation scope.
+
+Detailed records:
+
+    docs/journal/2026-12-01.md
+    docs/engineering/ai-assisted-development-policy.md
+
+Next: synchronize the canonical checkout, establish current
+runtime state and reconcile fleet SSH, VPN and desktop
+behavior.
+
+No canonical kernel or release artifact was modified.
