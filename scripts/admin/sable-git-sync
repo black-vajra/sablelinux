@@ -107,7 +107,11 @@ echo "PASS: Published source checkpoint verified"
 echo
 echo "=== DESTINATION VERIFICATION ==="
 
-mount_target=$(sudo findmnt -n -o TARGET -T "$dst")
+sudo findmnt -n --mountpoint /mnt/one >/dev/null ||
+    fail "Destination partition not mounted: /mnt/one"
+
+mount_target=$(sudo findmnt -n -o TARGET -T "$dst") ||
+    fail "Destination repository path unavailable: $dst"
 
 test "$mount_target" = /mnt/one \
     || fail "Unexpected destination mount: $mount_target"
