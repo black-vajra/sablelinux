@@ -1,0 +1,256 @@
+#!/bin/bash
+
+# SableLinux cross-installation Git synchronization.
+# Version: 0.1.0
+# Supports canonical Z890 SableLinux and Kubuntu (pots).
+
+set -euo pipefail
+
+umask 022
+
+fail() {
+    printf 'FAIL: %s\n' "$*" >&2
+    exit 1
+}
+
+trap 'echo "FAIL: Unexpected error at line $LINENO" >&2' ERR
+
+case "$(hostname):$(id -un)" in
+
+    SableLinux:sable)
+        src="/home/sable/sablelinux"
+        dst="/mnt/one/home/pepper/sablelinux"
+        dst_home="/mnt/one/home/pepper"
+        dst_uid=1000
+        dst_gid=1000
+        direction="SableLinux -> Pots"
+        ;;
+
+    pots:pepper)
+        src="/home/pepper/sablelinux"
+        dst="/mnt/one/home/sable/sablelinux"
+        dst_home="/mnt/one/home/sable"
+        dst_uid=1001
+        dst_gid=1002
+        direction="Pots -> SableLinux"
+        ;;
+
+    *)
+        fail "Unsupported host or user identity"
+        ;;
+esac
+
+lg() {
+    git -C "$src" "$@"
+}
+
+dg() {
+    sudo python3 -c '
+import os
+import sys
+
+uid = int(sys.argv[1])
+gid = int(sys.argv[2])
+home = sys.argv[3]
+repo = sys.argv[4]
+
+os.setgroups([])
+os.setgid(gid)
+os.setuid(uid)
+
+os.environ["HOME"] = home
+os.umask(0o022)
+
+os.chdir(repo)
+
+os.execvp("git", ["git", *sys.argv[5:]])
+' "$dst_uid" "$dst_gid" "$dst_home" "$dst" "$@"
+}
+
+echo "=========================================="
+echo " SableLinux Git Synchronization"
+echo " Version: 0.1.0"
+echo " Direction: $direction"
+echo "=========================================="
+
+sudo -v
+
+echo
+echo "=== SOURCE VERIFICATION ==="
+
+test -d "$src/.git" \
+    || fail "Source repository missing"
+
+test "$(lg branch --show-current)" = development \
+    || fail "Source branch is not development"
+
+lg diff --quiet \
+    || fail "Source has unstaged tracked changes"
+
+lg diff --cached --quiet \
+    || fail "Source has staged changes"
+
+target=$(lg rev-parse HEAD)
+
+echo "Source HEAD: $target"
+
+echo
+echo "=== GITHUB VERIFICATION ==="
+
+lg fetch origin
+
+test "$target" = "$(lg rev-parse origin/development)" \
+    || fail "Source HEAD is not synchronized with GitHub"
+
+echo "PASS: Published source checkpoint verified"
+
+echo
+echo "=== DESTINATION VERIFICATION ==="
+
+mount_target=$(sudo findmnt -n -o TARGET -T "$dst")
+
+test "$mount_target" = /mnt/one \
+    || fail "Unexpected destination mount: $mount_target"
+
+expected_owner="$dst_uid:$dst_gid"
+
+test "$(sudo stat -c '%u:%g' "$dst")" = "$expected_owner" \
+    || fail "Destination repository ownership mismatch"
+
+test "$(sudo stat -c '%u:%g' "$dst/.git")" = "$expected_owner" \
+    || fail "Destination Git directory ownership mismatch"
+
+test "$(dg branch --show-current)" = development \
+    || fail "Destination branch mismatch"
+
+test "$(lg remote get-url origin)" = "$(dg remote get-url origin)" \
+    || fail "Repository remote identity mismatch"
+
+dg diff --quiet \
+    || fail "Destination has unstaged tracked changes"
+
+dg diff --cached --quiet \
+    || fail "Destination has staged changes"
+
+base=$(dg rev-parse HEAD)
+
+echo "Destination HEAD: $base"
+
+test "$base" = "$(dg rev-parse origin/development)" \
+    || fail "Destination tracking reference mismatch"
+
+echo
+echo "=== UNTRACKED FILE PROTECTION ==="
+
+untracked=$(dg ls-files --others --exclude-standard)
+
+if [ -n "$untracked" ]; then
+    printf 'Preserving untracked files:\n%s\n' "$untracked"
+fi
+
+if [ "$base" = "$target" ]; then
+    echo "PASS: Repositories already synchronized"
+    exit 0
+fi
+
+lg merge-base --is-ancestor "$base" "$target" \
+    || fail "Destination history has diverged"
+
+# Refuse incoming tracked paths that overlap untracked files,
+# including file/directory path conflicts.
+
+python3 - "$src" "$base" "$target" "$untracked" <<'PY'
+import subprocess
+import sys
+
+repo, base, target, untracked = sys.argv[1:]
+
+incoming = subprocess.check_output(
+    ["git", "-C", repo, "diff", "--name-only",
+     "-z", base, target],
+    text=True,
+).split("\0")
+
+for local in untracked.splitlines():
+    for remote in filter(None, incoming):
+        if (
+            local == remote
+            or local.startswith(remote + "/")
+            or remote.startswith(local + "/")
+        ):
+            sys.exit(
+                f"FAIL: Incoming path conflicts with "
+                f"untracked file: {local}"
+            )
+
+print("PASS: No untracked path conflicts")
+PY
+
+echo
+echo "=== INCOMING COMMITS ==="
+
+lg --no-pager log --oneline "$base..$target"
+
+echo
+echo "=== CREATE TRANSFER BUNDLE ==="
+
+bundle=$(mktemp /tmp/sable-git-sync.XXXXXX)
+
+trap 'sudo rm -f -- "$bundle"' EXIT
+
+lg bundle create "$bundle" development "^$base"
+
+sudo chown "$expected_owner" "$bundle"
+sudo chmod 600 "$bundle"
+
+dg bundle verify "$bundle"
+
+echo
+echo "=== FAST-FORWARD DESTINATION ==="
+
+dg fetch "$bundle" refs/heads/development
+
+test "$(dg rev-parse FETCH_HEAD)" = "$target" \
+    || fail "Imported commit mismatch"
+
+dg merge --ff-only FETCH_HEAD
+
+dg update-ref \
+    refs/remotes/origin/development \
+    "$target" "$base"
+
+echo
+echo "=== FINAL VERIFICATION ==="
+
+test "$(dg rev-parse HEAD)" = "$target" \
+    || fail "Final destination HEAD mismatch"
+
+test "$(dg rev-parse origin/development)" = "$target" \
+    || fail "Final destination tracking mismatch"
+
+dg diff --quiet \
+    || fail "Unexpected destination tracked changes"
+
+dg diff --cached --quiet \
+    || fail "Unexpected staged changes"
+
+test "$(dg ls-files --others --exclude-standard)" = "$untracked" \
+    || fail "Untracked file inventory changed"
+
+unexpected=$(sudo find "$dst" \
+    \( ! -uid "$dst_uid" -o ! -gid "$dst_gid" \) \
+    -print)
+
+test -z "$unexpected" \
+    || fail "Unexpected filesystem ownership: $unexpected"
+
+echo
+dg status --short --branch
+dg log -1 --oneline
+
+echo
+echo "PASS: Destination ownership preserved"
+echo "PASS: Untracked file inventory preserved"
+echo "PASS: Repository synchronized"
+echo "PASS: GitHub and both checkouts agree"
+echo "Commit: $target"
