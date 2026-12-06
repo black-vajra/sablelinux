@@ -1,0 +1,9 @@
+# Shared encrypted research storage configuration.
+# Install as /etc/sablelinux/research-storage.conf.
+# Replace placeholder UUIDs with verified local values.
+# Do not store encryption passphrases in this file.
+
+LUKS_UUID=REPLACE_WITH_LUKS_UUID
+FS_UUID=REPLACE_WITH_FILESYSTEM_UUID
+MAPPER=sable_research
+MOUNTPOINT=/srv/research

@@ -437,3 +437,38 @@ References:
 
 No new canonical artifact or release acceptance gate
 is claimed.
+
+## Shared research storage checkpoint — 2026-12-06
+
+Canonical Z890 SableLinux now has a dedicated encrypted
+research filesystem at /srv/research.
+
+The infrastructure supports the intended coordinated dual-boot
+research environment with Kubuntu Pots.
+
+LUKS2, ext4, shared group permissions, ACL inheritance,
+configuration-driven mounting and closure, and underlying
+mountpoint protection have been validated on SableLinux.
+
+Native Kubuntu integration remains pending.
+
+Radio astronomy acquisition remains assigned to the Pavilion.
+Z890 replication and recovery procedures remain to be implemented.
+
+No scientific data migration or acquisition authority transfer
+has been completed.
+
+References:
+
+- docs/engineering/shared-research-storage.md
+- docs/journal/2026-12-06.md
+- tools/maintenance/research-open.sh
+- tools/maintenance/research-close.sh
+- tools/maintenance/research-storage-common.sh
+- configs/research/research-storage.conf.example
+
+Next action: resume Z890-MIG-003 repository and scientific
+environment inventory.
+
+Existing fleet engineering objectives and ISO release gates
+remain open and unchanged by this checkpoint.
