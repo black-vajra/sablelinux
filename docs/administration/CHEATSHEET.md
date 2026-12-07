@@ -131,3 +131,26 @@ Expected divergence for synchronized commits: 0 0.
 
 This procedure does not update the working tree or
 modify scientific databases and acquisition services.
+
+## Shared scientific SQLite inspection
+
+Inspect database and auxiliary file permissions:
+
+    stat -c '%A %a %u:%g %n' /path/to/database.sqlite3
+    ls -ln /path/to/database.sqlite3*
+
+Inspect containing directory ACL:
+
+    getfacl -p /path/to/database-directory
+
+Read-only preliminary database integrity check:
+
+    sqlite3 -readonly /path/to/database.sqlite3 'PRAGMA quick_check;'
+
+Shared database policy requires GID 3000 and mode 0660.
+
+Read-only SQLite connections may still create or modify
+shared-memory auxiliary files on writable storage.
+
+Never remove WAL files to resolve permission errors.
+See docs/engineering/shared-sqlite-policy.md.
