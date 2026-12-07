@@ -21,6 +21,7 @@ from sync_preflight import destination_bytes
 from sync_conflicts import git_bytes
 from sync_bundle import private_bundle_workspace
 from sync_transaction import execute_transaction
+from sync_crossboot import assert_secondary_clear
 
 
 ROOT = Path(__file__).resolve().parent
@@ -139,6 +140,9 @@ def main():
 
         subprocess.run(["sudo", "-v"], check=True)
 
+        assert_secondary_clear(cfg, destination)
+        print("PASS: Secondary transaction journal clear.")
+
         plans = []
 
         for name in selected:
@@ -180,6 +184,7 @@ def main():
             # Revalidate filesystem authorization immediately
             # before each repository transaction.
             validate_runtime(cfg, dry_run=False)
+            assert_secondary_clear(cfg, destination)
 
             current = plan_repository(
                 cfg, host, destination, name

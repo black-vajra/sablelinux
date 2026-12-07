@@ -1,0 +1,13 @@
+test_absent_journal_accepted (__main__.CrossbootTests.test_absent_journal_accepted) ... ok
+test_completed_transaction_accepted (__main__.CrossbootTests.test_completed_transaction_accepted) ... ok
+test_empty_journal_accepted (__main__.CrossbootTests.test_empty_journal_accepted) ... ok
+test_invalid_directory_refused (__main__.CrossbootTests.test_invalid_directory_refused) ... ok
+test_malformed_pending_transaction_refused (__main__.CrossbootTests.test_malformed_pending_transaction_refused) ... ok
+test_pending_symlink_refused (__main__.CrossbootTests.test_pending_symlink_refused) ... ok
+test_pending_transaction_refused (__main__.CrossbootTests.test_pending_transaction_refused) ... ok
+test_symlink_directory_refused (__main__.CrossbootTests.test_symlink_directory_refused) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.148s
+
+OK

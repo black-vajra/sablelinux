@@ -1,0 +1,4 @@
+PASS: Secondary transaction journal clear.
+
+=== PREFLIGHT: sablelinux ===
+FAIL: Source: tracked working-tree changes present

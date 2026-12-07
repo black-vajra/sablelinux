@@ -54,3 +54,17 @@ archives, acquisition checkpoints, or runtime environments.
 The original transfer fixture and bundle integration tests
 require disposable fixture preparation before execution
 outside the original development workspace.
+
+## Cross-boot transaction protection
+
+Synchronization refuses to proceed when an unresolved
+transaction journal exists on the mounted secondary OS.
+
+Eight additional regression tests validate absent,
+completed, active, malformed and unsafe journal states.
+
+Total automated regression coverage: 86 tests.
+
+The production preflight also correctly refused an
+uncommitted modification to the synchronization utility
+in its own canonical source repository.
