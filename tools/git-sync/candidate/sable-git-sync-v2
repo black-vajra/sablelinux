@@ -1,0 +1,271 @@
+#!/usr/bin/env python3
+
+"""SableLinux fleet repository synchronization."""
+
+import json
+import os
+import subprocess
+import sys
+
+from pathlib import Path
+
+from sync_config import load_config, parse_args, require
+from sync_runtime import validate_runtime
+from sync_preflight import plan_repository
+from sync_lock import exclusive_lock
+from sync_journal import TransactionJournal
+from sync_recovery import inspect_recovery
+from sync_filesystem import validate_config_file
+from sync_repository import validate_repository
+from sync_preflight import destination_bytes
+from sync_conflicts import git_bytes
+from sync_bundle import private_bundle_workspace
+from sync_transaction import execute_transaction
+
+
+ROOT = Path(__file__).resolve().parent
+
+
+def recovery_report(cfg, journal):
+
+    record = journal.pending()
+
+    if record is None:
+        print("PASS: No pending transaction.")
+        return
+
+    host, destination, _, _ = validate_runtime(
+        cfg, dry_run=True
+    )
+
+    name = record["repository"]
+
+    require(
+        name in cfg["repositories"],
+        "Unknown journal repository"
+    )
+
+    subprocess.run(["sudo", "-v"], check=True)
+
+    validated = validate_repository(
+        cfg, host, destination, name
+    )
+
+    require(
+        record["source"] == validated["source"],
+        "Journal source mismatch"
+    )
+
+    require(
+        record["destination"] == validated["destination"],
+        "Journal destination mismatch"
+    )
+
+    repo = cfg["repositories"][name]
+
+    home = (
+        Path(cfg["mountpoint"])
+        / destination["home"].lstrip("/")
+    )
+
+    def dg(*args):
+        return destination_bytes(
+            validated["destination"],
+            home,
+            destination["uid"],
+            destination["gid"],
+            *args
+        )
+
+    report = inspect_recovery(
+        journal, dg, repo["branch"]
+    )
+
+    print(json.dumps(report, indent=2))
+
+    print("INSPECTION ONLY: No recovery performed.")
+
+
+def main():
+
+    config_path = ROOT / "git-sync.json"
+
+    validate_config_file(config_path, os.getuid())
+
+    cfg = load_config(config_path)
+
+    argv = sys.argv[1:]
+
+    recovery = argv == ["--recover-status"]
+
+    if "--recover-status" in argv and not recovery:
+        raise ValueError(
+            "--recover-status must be used independently"
+        )
+
+    if not recovery:
+
+        args, selected = parse_args(cfg, argv)
+
+        if args.list:
+            for name, repo in cfg["repositories"].items():
+                print(
+                    f'{name:12} '
+                    f'{repo["branch"]:12} '
+                    f'{repo["remote"]}'
+                )
+            return
+
+        # Write authorization is determined by runtime
+        # filesystem validation below.
+
+    state = Path.home() / ".sable-git-sync-lock"
+
+    with exclusive_lock(state):
+
+        journal = TransactionJournal(
+            state / "journal"
+        )
+
+        if recovery:
+            recovery_report(cfg, journal)
+            return
+
+        journal.assert_clear()
+
+        host, destination, _, _ = validate_runtime(
+            cfg, dry_run=args.dry_run
+        )
+
+        subprocess.run(["sudo", "-v"], check=True)
+
+        plans = []
+
+        for name in selected:
+
+            print(
+                f"\n=== PREFLIGHT: {name} ===",
+                flush=True
+            )
+
+            plan = plan_repository(
+                cfg, host, destination, name
+            )
+
+            plans.append(plan)
+
+            print(json.dumps(plan, indent=2))
+
+        print("\n=== SYNCHRONIZATION SUMMARY ===")
+
+        for plan in plans:
+            print(
+                f'{plan["name"]:12} '
+                f'{plan["action"]:15} '
+                f'commits={plan["incoming_commits"]}'
+            )
+
+        print("\nPASS: Unified preflight completed.")
+
+        if args.dry_run:
+            print("DRY RUN: No repository changes performed.")
+            return
+
+        print("\n=== EXECUTE AUTHORIZED TRANSACTIONS ===")
+
+        for previous in plans:
+
+            name = previous["name"]
+
+            # Revalidate filesystem authorization immediately
+            # before each repository transaction.
+            validate_runtime(cfg, dry_run=False)
+
+            current = plan_repository(
+                cfg, host, destination, name
+            )
+
+            require(
+                current == previous,
+                f"Synchronization plan changed: {name}"
+            )
+
+            repo = cfg["repositories"][name]
+
+            home = (
+                Path(cfg["mountpoint"])
+                / destination["home"].lstrip("/")
+            )
+
+            def lg(*arguments):
+                return git_bytes(
+                    current["source"],
+                    *arguments
+                )
+
+            def dg(*arguments):
+                validate_runtime(cfg, dry_run=False)
+
+                return destination_bytes(
+                    current["destination"],
+                    home,
+                    destination["uid"],
+                    destination["gid"],
+                    *arguments
+                )
+
+            print(f"\n=== TRANSACTION: {name} ===")
+
+            if current["action"] == "NOOP":
+                journal.assert_clear()
+                print(f"PASS: {name}: NOOP")
+                continue
+
+            with private_bundle_workspace(
+                destination["uid"],
+                destination["gid"]
+            ) as (bundle, prepare):
+
+                action = execute_transaction(
+                    journal,
+                    current,
+                    lg,
+                    dg,
+                    repo["branch"],
+                    bundle,
+                    prepare_bundle=prepare
+                )
+
+            require(
+                action == "FAST_FORWARD",
+                f"Unexpected transaction result: {name}"
+            )
+
+            final = plan_repository(
+                cfg, host, destination, name
+            )
+
+            require(
+                final["action"] == "NOOP",
+                f"Final synchronization verification failed: {name}"
+            )
+
+            print(f"PASS: {name}: {action}")
+
+        print("\nPASS: All selected repositories synchronized.")
+
+
+if __name__ == "__main__":
+    try:
+        main()
+
+    except (
+        ValueError,
+        KeyError,
+        TypeError,
+        OSError,
+        subprocess.SubprocessError
+    ) as exc:
+
+        print(f"FAIL: {exc}", file=sys.stderr)
+        sys.exit(1)

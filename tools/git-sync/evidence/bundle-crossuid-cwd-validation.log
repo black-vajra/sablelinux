@@ -1,0 +1,6 @@
+efdfee04bb64acc6928b6651d3e3b622ecc95432 refs/heads/main
+PASS: Cross-UID bundle SHA256 verified.
+PASS: Destination Git access verified.
+PASS: Source unprivileged access revoked.
+PASS: Duplicate preparation refused.
+PASS: Private workspace removed.

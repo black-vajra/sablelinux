@@ -472,3 +472,31 @@ environment inventory.
 
 Existing fleet engineering objectives and ISO release gates
 remain open and unchanged by this checkpoint.
+
+## Checkpoint: Z890-MIG-003B.38
+
+Sable Git Sync v0.2.0 has completed consolidated candidate
+validation and has been packaged in the canonical repository.
+
+Validated results:
+
+- Automated regression tests: 78/78.
+- Production repository working trees: 8/8.
+- Integrated cross-UID transaction: PASS.
+- Production read-only preflight: PASS.
+- Unresolved local transaction journals: none.
+
+Remaining synchronization deployment requirements:
+
+1. Trusted installation and cross-boot journal safeguards.
+2. Controlled writable validation.
+3. Production synchronization.
+4. Reverse-direction validation.
+
+Scientific infrastructure migration remains pending.
+
+Radio Astronomy operating policy and mandatory administrative
+documentation are recorded under docs/administration/.
+
+Z890 SableLinux remains the canonical distribution build
+and release authority.

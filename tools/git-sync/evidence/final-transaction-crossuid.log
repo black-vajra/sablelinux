@@ -1,0 +1,19 @@
+=== EXECUTE ACTUAL CANDIDATE MODULES ===
+Creating transfer bundle
+Verifying transfer bundle
+/tmp/sable-git-sync.dvvmhbwz/transfer.bundle is okay
+Importing committed Git objects
+From /tmp/sable-git-sync.dvvmhbwz/transfer.bundle
+ * branch            main       -> FETCH_HEAD
+Performing fast-forward update
+Verifying final repository state
+Transaction archived: /tmp/sable-sync-integrated.uajcjjxs/journal/dfaa8155255f49ab9a191b98a1de7784.json
+PASS: Integrated bundle cleanup.
+PASS: Final destination references.
+PASS: Persistent transaction archived.
+PASS: Protected file: catalog.sqlite3
+PASS: Protected file: operator-notes.txt
+PASS: Recursive destination ownership.
+PASS: Repeated synchronization is a no-op.
+PASS: Integrated cross-UID transaction.
+PASS: Disposable fixture removed.

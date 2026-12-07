@@ -1,0 +1,175 @@
+
+=== SUITE: conflicts ===
+test_conflicting_ignored_database (__main__.ConflictTests.test_conflicting_ignored_database) ... ok
+test_directory_conflict (__main__.ConflictTests.test_directory_conflict) ... ok
+test_empty_inventory (__main__.ConflictTests.test_empty_inventory) ... ok
+test_exact_conflict (__main__.ConflictTests.test_exact_conflict) ... ok
+test_invalid_delimiter (__main__.ConflictTests.test_invalid_delimiter) ... ok
+test_multiple_conflicts (__main__.ConflictTests.test_multiple_conflicts) ... ok
+test_newline_filename (__main__.ConflictTests.test_newline_filename) ... ok
+test_normal_filenames (__main__.ConflictTests.test_normal_filenames) ... ok
+test_preserve_unrelated_files (__main__.ConflictTests.test_preserve_unrelated_files) ... ok
+test_reverse_directory_conflict (__main__.ConflictTests.test_reverse_directory_conflict) ... ok
+test_unrelated_directory (__main__.ConflictTests.test_unrelated_directory) ... ok
+test_unrelated_path (__main__.ConflictTests.test_unrelated_path) ... ok
+
+----------------------------------------------------------------------
+Ran 12 tests in 0.000s
+
+OK
+
+=== SUITE: lock ===
+test_concurrent_process_rejected (__main__.LockTests.test_concurrent_process_rejected) ... ok
+test_initial_acquisition (__main__.LockTests.test_initial_acquisition) ... ok
+test_reacquisition_after_release (__main__.LockTests.test_reacquisition_after_release) ... ok
+test_release_after_exception (__main__.LockTests.test_release_after_exception) ... ok
+test_symlink_directory_rejected (__main__.LockTests.test_symlink_directory_rejected) ... ok
+test_symlink_lock_rejected (__main__.LockTests.test_symlink_lock_rejected) ... ok
+test_unsafe_directory_permissions (__main__.LockTests.test_unsafe_directory_permissions) ... ok
+test_unsafe_lock_permissions (__main__.LockTests.test_unsafe_lock_permissions) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.048s
+
+OK
+
+=== SUITE: transfer_negative ===
+test_destination_revision_changed (__main__.TransferNegativeTests.test_destination_revision_changed) ... ok
+test_directory_collision (__main__.TransferNegativeTests.test_directory_collision) ... ok
+test_dirty_destination (__main__.TransferNegativeTests.test_dirty_destination) ... ok
+test_dirty_source (__main__.TransferNegativeTests.test_dirty_source) ... ok
+test_ignored_database_collision (__main__.TransferNegativeTests.test_ignored_database_collision) ... ok
+test_source_revision_changed (__main__.TransferNegativeTests.test_source_revision_changed) ... ok
+test_staged_destination (__main__.TransferNegativeTests.test_staged_destination) ... ok
+test_tracking_reference_changed (__main__.TransferNegativeTests.test_tracking_reference_changed) ... ok
+test_untracked_collision (__main__.TransferNegativeTests.test_untracked_collision) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 0.189s
+
+OK
+
+=== SUITE: journal ===
+test_failed_completion_refused (__main__.JournalTests.test_failed_completion_refused) ... ok
+test_failure_preserves_stage (__main__.JournalTests.test_failure_preserves_stage) ... ok
+test_initial_state (__main__.JournalTests.test_initial_state) ... ok
+test_interrupted_transaction_detected (__main__.JournalTests.test_interrupted_transaction_detected) ... ok
+test_invalid_stage_rejected (__main__.JournalTests.test_invalid_stage_rejected) ... ok
+test_persistent_prepared_state (__main__.JournalTests.test_persistent_prepared_state) ... ok
+test_private_journal_permissions (__main__.JournalTests.test_private_journal_permissions) ... ok
+test_second_transaction_refused (__main__.JournalTests.test_second_transaction_refused) ... ok
+test_skipped_stage_rejected (__main__.JournalTests.test_skipped_stage_rejected) ... ok
+test_successful_transaction_archived (__main__.JournalTests.test_successful_transaction_archived) ... ok
+test_unsafe_directory_rejected (__main__.JournalTests.test_unsafe_directory_rejected) ... ok
+test_unverified_completion_refused (__main__.JournalTests.test_unverified_completion_refused) ... ok
+
+----------------------------------------------------------------------
+Ran 12 tests in 0.003s
+
+OK
+
+=== SUITE: transaction ===
+test_interrupt_after_bundle_creation (__main__.TransactionTests.test_interrupt_after_bundle_creation) ... Creating transfer bundle
+ok
+test_interrupt_after_bundle_verification (__main__.TransactionTests.test_interrupt_after_bundle_verification) ... Creating transfer bundle
+Verifying transfer bundle
+/tmp/tmpllaejvc2/transfer.bundle is okay
+ok
+test_interrupt_after_fast_forward (__main__.TransactionTests.test_interrupt_after_fast_forward) ... Creating transfer bundle
+Verifying transfer bundle
+/tmp/tmplei2lzya/transfer.bundle is okay
+Importing committed Git objects
+From /tmp/tmplei2lzya/transfer.bundle
+ * branch            main       -> FETCH_HEAD
+Performing fast-forward update
+ok
+test_interrupt_after_final_verification (__main__.TransactionTests.test_interrupt_after_final_verification) ... Creating transfer bundle
+Verifying transfer bundle
+/tmp/tmpvudndm7s/transfer.bundle is okay
+Importing committed Git objects
+From /tmp/tmpvudndm7s/transfer.bundle
+ * branch            main       -> FETCH_HEAD
+Performing fast-forward update
+Verifying final repository state
+ok
+test_interrupt_after_object_import (__main__.TransactionTests.test_interrupt_after_object_import) ... Creating transfer bundle
+Verifying transfer bundle
+/tmp/tmpn4s7xc9s/transfer.bundle is okay
+Importing committed Git objects
+From /tmp/tmpn4s7xc9s/transfer.bundle
+ * branch            main       -> FETCH_HEAD
+ok
+test_interrupt_after_tracking_update (__main__.TransactionTests.test_interrupt_after_tracking_update) ... Creating transfer bundle
+Verifying transfer bundle
+/tmp/tmpzy6nqxj1/transfer.bundle is okay
+Importing committed Git objects
+From /tmp/tmpzy6nqxj1/transfer.bundle
+ * branch            main       -> FETCH_HEAD
+Performing fast-forward update
+ok
+test_noop_creates_no_transaction (__main__.TransactionTests.test_noop_creates_no_transaction) ... ok
+test_successful_transaction (__main__.TransactionTests.test_successful_transaction) ... Creating transfer bundle
+Verifying transfer bundle
+/tmp/tmpw9km5f56/transfer.bundle is okay
+Importing committed Git objects
+From /tmp/tmpw9km5f56/transfer.bundle
+ * branch            main       -> FETCH_HEAD
+Performing fast-forward update
+Verifying final repository state
+Transaction archived: /tmp/tmpw9km5f56/journal/1fd7098b1c4e46cc9dce10d4f9b841a7.json
+ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.208s
+
+OK
+
+=== SUITE: recovery ===
+test_final_verification_required (__main__.RecoveryTests.test_final_verification_required) ... ok
+test_invalid_transaction (__main__.RecoveryTests.test_invalid_transaction) ... ok
+test_original_references (__main__.RecoveryTests.test_original_references) ... ok
+test_reversed_reference_state (__main__.RecoveryTests.test_reversed_reference_state) ... ok
+test_tracking_pending (__main__.RecoveryTests.test_tracking_pending) ... ok
+test_unexpected_head (__main__.RecoveryTests.test_unexpected_head) ... ok
+test_unexpected_tracking (__main__.RecoveryTests.test_unexpected_tracking) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.000s
+
+OK
+
+=== SUITE: safety ===
+test_assume_unchanged_refused (__main__.SafetyTests.test_assume_unchanged_refused) ... ok
+test_cherry_pick_refused (__main__.SafetyTests.test_cherry_pick_refused) ... ok
+test_clean_repository (__main__.SafetyTests.test_clean_repository) ... ok
+test_index_lock_refused (__main__.SafetyTests.test_index_lock_refused) ... ok
+test_merge_operation_refused (__main__.SafetyTests.test_merge_operation_refused) ... ok
+test_rebase_operation_refused (__main__.SafetyTests.test_rebase_operation_refused) ... ok
+test_sequencer_refused (__main__.SafetyTests.test_sequencer_refused) ... ok
+test_skip_worktree_refused (__main__.SafetyTests.test_skip_worktree_refused) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.058s
+
+OK
+
+=== SUITE: filesystem ===
+test_absent_path_accepted (__main__.FilesystemTests.test_absent_path_accepted) ... ok
+test_configuration_hardlink_refused (__main__.FilesystemTests.test_configuration_hardlink_refused) ... ok
+test_configuration_symlink_refused (__main__.FilesystemTests.test_configuration_symlink_refused) ... ok
+test_empty_directory_collision (__main__.FilesystemTests.test_empty_directory_collision) ... ok
+test_existing_parent_directory_accepted (__main__.FilesystemTests.test_existing_parent_directory_accepted) ... ok
+test_existing_tracked_file_accepted (__main__.FilesystemTests.test_existing_tracked_file_accepted) ... ok
+test_existing_untracked_file_refused (__main__.FilesystemTests.test_existing_untracked_file_refused) ... ok
+test_group_writable_configuration_refused (__main__.FilesystemTests.test_group_writable_configuration_refused) ... ok
+test_secure_configuration_accepted (__main__.FilesystemTests.test_secure_configuration_accepted) ... ok
+test_symlink_collision (__main__.FilesystemTests.test_symlink_collision) ... ok
+test_symlink_parent_refused (__main__.FilesystemTests.test_symlink_parent_refused) ... ok
+test_tracked_file_replaced_by_directory (__main__.FilesystemTests.test_tracked_file_replaced_by_directory) ... ok
+test_unsafe_path_refused (__main__.FilesystemTests.test_unsafe_path_refused) ... ok
+test_wrong_configuration_owner_refused (__main__.FilesystemTests.test_wrong_configuration_owner_refused) ... ok
+
+----------------------------------------------------------------------
+Ran 14 tests in 0.001s
+
+OK

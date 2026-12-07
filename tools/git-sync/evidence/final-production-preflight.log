@@ -1,0 +1,75 @@
+
+=== PREFLIGHT: sablelinux ===
+{
+  "name": "sablelinux",
+  "source": "/home/sable/sablelinux",
+  "destination": "/mnt/one/home/pepper/sablelinux",
+  "source_head": "c5a9e8d1171588c90dca76e0787ed8a256cd834d",
+  "destination_head": "a706e9635135a8a25a91b7e267977b31c2e2a1c4",
+  "working_tree_safety_verified": true,
+  "published_source_verified": true,
+  "tracked_trees_clean": true,
+  "filesystem_collision_check": true,
+  "action": "FAST_FORWARD",
+  "incoming_commits": 3,
+  "incoming_paths": 10,
+  "protected_paths": 0
+}
+
+=== PREFLIGHT: rubin ===
+{
+  "name": "rubin",
+  "source": "/home/sable/rubin-fink-astronomy",
+  "destination": "/mnt/one/home/pepper/rubin-fink-astronomy",
+  "source_head": "bf44b4cc84e77717ba79f256be389816fcf24f44",
+  "destination_head": "bf44b4cc84e77717ba79f256be389816fcf24f44",
+  "working_tree_safety_verified": true,
+  "published_source_verified": true,
+  "tracked_trees_clean": true,
+  "filesystem_collision_check": true,
+  "action": "NOOP",
+  "incoming_commits": 0,
+  "incoming_paths": 0
+}
+
+=== PREFLIGHT: radio ===
+{
+  "name": "radio",
+  "source": "/home/sable/radio-astronomy",
+  "destination": "/mnt/one/home/pepper/radio-astronomy",
+  "source_head": "d4d641d0367877a1d444a959dcf412b2e282f218",
+  "destination_head": "92a77b37b692e7970600acc44a313634c9b52eb2",
+  "working_tree_safety_verified": true,
+  "published_source_verified": true,
+  "tracked_trees_clean": true,
+  "filesystem_collision_check": true,
+  "action": "FAST_FORWARD",
+  "incoming_commits": 2,
+  "incoming_paths": 10,
+  "protected_paths": 0
+}
+
+=== PREFLIGHT: cisi ===
+{
+  "name": "cisi",
+  "source": "/home/sable/cisi",
+  "destination": "/mnt/one/home/pepper/cisi",
+  "source_head": "4773208ab0eb1b7868d105d9b95116bd6a57248c",
+  "destination_head": "4773208ab0eb1b7868d105d9b95116bd6a57248c",
+  "working_tree_safety_verified": true,
+  "published_source_verified": true,
+  "tracked_trees_clean": true,
+  "filesystem_collision_check": true,
+  "action": "NOOP",
+  "incoming_commits": 0,
+  "incoming_paths": 0
+}
+
+=== SYNCHRONIZATION SUMMARY ===
+sablelinux   FAST_FORWARD    commits=3
+rubin        NOOP            commits=0
+radio        FAST_FORWARD    commits=2
+cisi         NOOP            commits=0
+
+PASS: Unified preflight completed.
+DRY RUN: No repository changes performed.

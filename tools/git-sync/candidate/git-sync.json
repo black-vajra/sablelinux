@@ -1,0 +1,46 @@
+{
+    "schema_version": 1,
+    "utility_version": "0.2.0",
+    "mountpoint": "/mnt/one",
+    "default_repository": "sablelinux",
+    "hosts": {
+        "SableLinux": {
+            "user": "sable",
+            "uid": 1001,
+            "gid": 1002,
+            "home": "/home/sable",
+            "filesystem_uuid": "013d40ab-cd2b-4566-8a8e-dfbe815d098a",
+            "destination": "pots"
+        },
+        "pots": {
+            "user": "pepper",
+            "uid": 1000,
+            "gid": 1000,
+            "home": "/home/pepper",
+            "filesystem_uuid": "affff63a-c833-4b7c-abf2-3363dbbbb794",
+            "destination": "SableLinux"
+        }
+    },
+    "repositories": {
+        "sablelinux": {
+            "directory": "sablelinux",
+            "branch": "development",
+            "remote": "black-vajra/sablelinux"
+        },
+        "rubin": {
+            "directory": "rubin-fink-astronomy",
+            "branch": "main",
+            "remote": "black-vajra/rubin-fink-astronomy"
+        },
+        "radio": {
+            "directory": "radio-astronomy",
+            "branch": "main",
+            "remote": "black-vajra/radio-astronomy"
+        },
+        "cisi": {
+            "directory": "cisi",
+            "branch": "main",
+            "remote": "black-vajra/critical-infrastructure-security-intelligence"
+        }
+    }
+}
