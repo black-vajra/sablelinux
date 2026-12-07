@@ -64,3 +64,27 @@ and validated.
 
 Populate each section with verified commands as the
 corresponding operational migration is completed.
+
+## Installed Git synchronization utility v0.2.0
+
+Install or refresh the validated read-only utility:
+
+    ~/sablelinux/tools/git-sync/install.sh
+
+List configured repositories:
+
+    /usr/local/bin/sable-git-sync-v2 --list
+
+Inspect all repository synchronization requirements:
+
+    /usr/local/bin/sable-git-sync-v2 --dry-run --all
+
+Inspect an individual repository:
+
+    /usr/local/bin/sable-git-sync-v2 --dry-run radio
+
+Inspect unresolved local transactions:
+
+    /usr/local/bin/sable-git-sync-v2 --recover-status
+
+Production write mode remains pending validation.

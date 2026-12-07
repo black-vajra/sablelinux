@@ -68,3 +68,26 @@ Total automated regression coverage: 86 tests.
 The production preflight also correctly refused an
 uncommitted modification to the synchronization utility
 in its own canonical source repository.
+
+## Reproducible installation
+
+Run as the ordinary administrative user:
+
+    ~/sablelinux/tools/git-sync/install.sh
+
+Installed command:
+
+    /usr/local/bin/sable-git-sync-v2
+
+Installed modules:
+
+    /usr/local/lib/sable-git-sync-v0.2.0/
+
+The installer verifies the package manifest, establishes
+root-owned modules and configuration, and validates the
+installed command interface.
+
+The installed launcher currently permits inspection and
+dry-run operations only.
+
+Production writable validation remains pending.
