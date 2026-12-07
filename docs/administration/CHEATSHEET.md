@@ -154,3 +154,28 @@ shared-memory auxiliary files on writable storage.
 
 Never remove WAL files to resolve permission errors.
 See docs/engineering/shared-sqlite-policy.md.
+
+## Scientific Python runtime reconstruction
+
+From the canonical SableLinux repository:
+
+    tools/python-runtime/reconstruct.sh \
+        tools/python-runtime/profiles/rubin-live \
+        "$HOME/rubin-live/wheelhouse" \
+        "$HOME/rubin-live-reconstructed"
+
+Verify running glibc:
+
+    getconf GNU_LIBC_VERSION
+
+Inspect Python binary compatibility tags:
+
+    python3 -m pip debug --verbose
+
+Verify operational Rubin dependencies:
+
+    ~/rubin-live/venv/bin/python -m pip check
+
+Verify preserved wheelhouse:
+
+    (cd ~/rubin-live/wheelhouse && sha256sum -c SHA256SUMS)
