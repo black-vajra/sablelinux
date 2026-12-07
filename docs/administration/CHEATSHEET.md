@@ -179,3 +179,25 @@ Verify operational Rubin dependencies:
 Verify preserved wheelhouse:
 
     (cd ~/rubin-live/wheelhouse && sha256sum -c SHA256SUMS)
+
+## Shared research storage startup verification
+
+From the canonical SableLinux repository:
+
+    tools/maintenance/research-storage-guard.sh \
+        /srv/research/data/rubin/live
+
+Validate a native directory mapping:
+
+    tools/maintenance/research-storage-guard.sh \
+        "$HOME/rubin-live/cumulative"
+
+Inspect research mount identity and options:
+
+    findmnt -o TARGET,SOURCE,UUID,OPTIONS \
+        --mountpoint /srv/research
+
+The guard rejects missing, ambiguous, incorrect
+and read-only research mounts.
+
+See docs/engineering/shared-storage-safeguards.md.
