@@ -500,3 +500,21 @@ documentation are recorded under docs/administration/.
 
 Z890 SableLinux remains the canonical distribution build
 and release authority.
+
+## OPEN CRITICAL RELEASE BLOCKER — SL-CRIT-001
+
+Incorrect deployed root filesystem ownership and permissions.
+
+Original deployed state: 2775, UID 0, GID 1000.
+
+Running Z890 installation corrected to 0755, UID 0, GID 0.
+
+Root cause remains unconfirmed.
+
+No affected build may be promoted to release status until
+the responsible pipeline defect is corrected and automated
+root filesystem metadata validation is established.
+
+Defect record:
+
+    docs/engineering/defects/SL-CRIT-001.md
