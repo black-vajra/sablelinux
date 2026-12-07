@@ -88,3 +88,46 @@ Inspect unresolved local transactions:
     /usr/local/bin/sable-git-sync-v2 --recover-status
 
 Production write mode remains pending validation.
+
+## Z890 protected Kubuntu inspection
+
+Open the inactive Kubuntu encrypted partition read-only:
+
+    sudo cryptsetup open --readonly /dev/disk/by-id/nvme-eui.6479a7a390c00005-part3 pots_verify
+    sudo mount -t ext4 -o ro,noload /dev/mapper/pots_verify /mnt/one
+
+Verify protection:
+
+    findmnt --mountpoint /mnt/one
+    sudo blockdev --getro /dev/mapper/pots_verify
+
+Expected block-device result: 1.
+
+Inspect repository synchronization requirements:
+
+    /usr/local/bin/sable-git-sync-v2 --dry-run --all
+
+Inspect unresolved transactions:
+
+    /usr/local/bin/sable-git-sync-v2 --recover-status
+
+Close the inactive Kubuntu filesystem:
+
+    sudo umount /mnt/one
+    sudo cryptsetup close pots_verify
+
+## Pavilion Radio Astronomy repository verification
+
+Run on sable-hp:
+
+    cd ~/radio-live
+    git status --short
+    git fetch origin
+    git rev-parse HEAD
+    git rev-parse origin/main
+    git rev-list --left-right --count HEAD...origin/main
+
+Expected divergence for synchronized commits: 0 0.
+
+This procedure does not update the working tree or
+modify scientific databases and acquisition services.

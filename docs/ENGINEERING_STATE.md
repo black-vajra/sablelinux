@@ -518,3 +518,24 @@ root filesystem metadata validation is established.
 Defect record:
 
     docs/engineering/defects/SL-CRIT-001.md
+
+## December 7, 2026 UTC — Git synchronization checkpoint
+
+Forward-direction Z890 repository synchronization is
+production validated using sable-git-sync v0.2.0.
+
+Two successful production transactions and 86 passing
+automated regression tests are recorded.
+
+All four repository pairs were synchronized at B.56.
+Pavilion Radio Astronomy committed revisions were also
+independently verified.
+
+Kubuntu filesystem protection has been restored.
+
+Reverse-direction validation remains pending.
+The installed launcher remains restricted to inspection
+and dry-run operations.
+
+Next migration objective: scientific data and runtime
+inventory, followed by controlled shared-storage migration.

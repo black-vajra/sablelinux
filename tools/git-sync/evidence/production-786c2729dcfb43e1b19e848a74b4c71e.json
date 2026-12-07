@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "transaction_id": "786c2729dcfb43e1b19e848a74b4c71e",
+  "repository": "radio",
+  "source": "/home/sable/radio-astronomy",
+  "destination": "/mnt/one/home/pepper/radio-astronomy",
+  "base": "92a77b37b692e7970600acc44a313634c9b52eb2",
+  "target": "d4d641d0367877a1d444a959dcf412b2e282f218",
+  "started_utc": "2026-12-07T03:19:32.325559+00:00",
+  "updated_utc": "2026-12-07T03:19:32.689138+00:00",
+  "stage": "COMPLETE",
+  "error": null
+}
