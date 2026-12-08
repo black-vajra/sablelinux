@@ -102,3 +102,25 @@ Written by John Gilmore and Jay Fenlason.
 getfacl 2.4.0
 setfacl 2.4.0
 ```
+
+## Native repair — 2026-12-08
+
+Native kernel ACL functionality passed. No kernel modification
+was required.
+
+GNU tar 1.35 was rebuilt against libacl 2.4.0 using a
+compatibility patch for conflicting private ACL helper names.
+
+Candidate validation: 230 upstream tests passed, zero failed,
+14 skipped. Custom ACL/XATTR regression passed.
+
+The corrected executable was atomically installed and the
+installed-system regression passed without warnings.
+
+Native installed-system defect: RESOLVED.
+
+Release pipeline integration: OPEN.
+
+Package build procedure, compatibility patch, regression
+script and validation evidence are retained under
+tools/packages/tar-1.35/.
