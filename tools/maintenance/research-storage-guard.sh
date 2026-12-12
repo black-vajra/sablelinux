@@ -31,6 +31,7 @@ test "$UUID" = "$EXPECTED_UUID" ||
 OPTIONS=$(findmnt -n -o OPTIONS --mountpoint "$ROOT")
 
 case ",$OPTIONS," in
+    *,ro,*) fail "Research filesystem is read-only." ;;
     *,rw,*) ;;
     *) fail "Research filesystem is not writable." ;;
 esac
@@ -53,6 +54,15 @@ TARGET_UUID=$(findmnt -n -o UUID --target "$TARGET")
 
 test "$TARGET_UUID" = "$EXPECTED_UUID" ||
     fail "Requested directory is on an unexpected filesystem."
+
+TARGET_OPTIONS=$(findmnt -n -o OPTIONS --target "$TARGET") ||
+    fail "Cannot inspect requested directory mount."
+
+case ",$TARGET_OPTIONS," in
+    *,ro,*) fail "Requested directory mount is read-only." ;;
+    *,rw,*) ;;
+    *) fail "Requested directory mount is not writable." ;;
+esac
 
 test -r "$TARGET" &&
 test -w "$TARGET" &&

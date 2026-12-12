@@ -124,3 +124,34 @@ and sudden power-loss durability have not been tested.
 
 The guard is currently specific to the designated
 Z890 research filesystem.
+
+## 2026-12-12 — Read-only mount protection
+
+Reference: SL-DEV-STORAGE-001 / AN.23-E.18Q-R3.
+
+The research storage guard explicitly rejects read-only
+mount options at both the research root and the resolved
+requested directory.
+
+Validation on canonical Z890 SableLinux:
+
+- Writable research storage: accepted.
+- Nested read-only bind mount: rejected.
+- Ambiguous stacked root mount: rejected.
+- Unambiguous read-only root mount: rejected.
+- Production mount after isolated tests: writable and accepted.
+
+Negative controls used a private mount namespace.
+No scientific records or production mounts were modified.
+
+Evidence:
+- AN23-E18Q-storage-correction.RE8T5fxN.log
+- AN23-E18R2-storage-negative-tests.9eJ8JG4Y.log
+- AN23-E18R3-storage-root-test.xi8mHUis.log
+
+Earlier harness failures involved unavailable runuser
+and an overly restrictive rejection-message assertion.
+Neither demonstrated acceptance of unsafe storage.
+
+Limitation: mount-option validation does not guarantee
+successful future writes, available capacity or device health.
