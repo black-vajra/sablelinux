@@ -3,7 +3,7 @@
 ## Research storage opening script accepts read-only mount
 
 - Registered: 2026-12-08
-- Status: OPEN
+- Status: REMEDIATED — final lifecycle validation pending
 - Category: Storage administration
 - Discovery environment: Z890, Kubuntu pots
 - Component: tools/maintenance/research-open.sh
@@ -62,3 +62,34 @@ Documented implementation, regression evidence, canonical
 validation and repository commit.
 
 No implementation changes were made during defect registration.
+
+## Remediation — 2026-12-12 UTC
+
+Implemented on canonical Z890 SableLinux.
+
+Both existing-mount and newly mounted execution branches
+now require an unambiguous filesystem identity and explicit
+read-write mount status.
+
+Canonical regression results:
+
+- Existing writable filesystem: PASS.
+- Read-only filesystem rejection: PASS.
+- Ambiguous mount rejection: PASS.
+- Incorrect filesystem UUID rejection: PASS.
+- No automatic writable remount: PASS.
+- Storage guard compatibility: PASS.
+- Production mount preservation: PASS.
+- Normal encrypted-volume opening: PENDING.
+
+Related storage guard improvement: 454d33a.
+
+Evidence:
+- AN23-E18U-research-open.RBdy0n05.log
+- AN23-E18V-opening-regression.oU9hxrq0.log
+- AN23-E18W-uuid-control.Q8x9hwwa.log
+
+Negative controls were conducted in private mount namespaces.
+
+Full closure requires a successful normal encrypted-volume
+opening test during planned storage lifecycle validation.
