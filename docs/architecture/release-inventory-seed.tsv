@@ -1,0 +1,13 @@
+id	candidate_disposition	component	verification_or_open_work
+video.rip	optional	~/.rip and DVD title helper	Capture source and test both naming paths
+video.rip.runtime	optional	Private FFmpeg and DVD libraries	Record recipe, permissions and redistribution review
+video.mpv	pending review	Standalone mpv	Playback observed, decide fallback policy
+video.celluloid	optional	Celluloid 0.29 and desktop assets	Verify clean install and decline path
+video.runtime	pending review	libmpv, GTK4, libadwaita and shared dependencies	Resolve runtime closure separately from build tools
+desktop.controller	pending review	Sway workspace controller	Capture template and verify scratchpad behavior
+desktop.foot	pending review	Foot and task button	Verify fixed label and tooltip
+desktop.firefox	pending review	Firefox and task button	Verify fixed label, logo and tooltip
+desktop.celluloid	optional	custom/video, controller entry and PNG	Condition on player and desktop selection
+network.wifi-connect	pending review	Existing CLI	Capture backend and privilege requirements
+network.wifi-ui	pending review	Graphical Wi-Fi launcher	Planned, no implementation yet
+video.uosc	excluded	Abandoned player experiment	Ensure no obsolete profile or launcher ships
