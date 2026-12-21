@@ -50,4 +50,16 @@ The report includes host/kernel, known executables, hashes of explicit files (in
 
 Check each applicable group above using actual operations: workspace create/rename/delete, two-workspace app launch/hide/restore, VPN and LAN indicator text/colors/hover details and any actual installed click behavior, thermometer icon/summary/hover and click sensor menu (fresh snapshot), audio selection/mute, screenshot and clipboard, calendar open/save/dismiss, local media playback, DVD (if supported), short Record recording and graceful stop, independent network indicator and deliberate VPN stop/monitored start under approved conditions, graphical restart/reboot, and rollback. Do not deliberately disrupt active research or remote sessions; test networking with local access and user approval. Preserve logs privately and record sanitized conclusions and source hashes.
 
-Next: run Phase A on Z890, review the results, then run the same non-mutating audit on secondary hosts. The deployable portable kit cannot be certified before comparing the actual inventories and capturing the newer host-only assets.
+## Optional provisioning engine evaluation — WS-ANSIBLE-001 (approved 2026-12-21)
+
+Evaluate Ansible as a tool for reproducible role-based workstation staging and provisioning, inspired by [IppSec/parrot-build](https://github.com/IppSec/parrot-build). It is a candidate engine, not an approved dependency or replacement for the current deployment utility. Reuse the feature manifest, available SSH access, Python, explicit source/recipe and rollback policies. Account for LFS/BLFS package builds; do not assume apt/dnf or blindly capture an entire host. Begin with a harmless role on an isolated guest; test check/diff coverage, explicit privileged boundaries, secret handling, idempotence (second application no unintended changes), failure/rollback and configuration parity. Compare results to the existing selective deployment tool. Future users may choose/share reviewed workstation profiles without distributing private host state or a new ISO.
+
+## Canonical private source staging — WS-SYNC-002
+
+From the canonical Z890 checkout as the desktop user:
+
+    python3 tools/workstation-sync/capture.py
+
+The script makes a new mode-0700 capture directory under the user's home, copies allowlisted readable text configurations/controllers and known local icon assets into private non-executable files, hashes them, records original modes and compares mapped paths against the checked-out Git commit. Candidate WG unit fragments are inspected without changing any services. Unreadable, binary, symlinked or unexpected sources are reported for review; do not work around safeguards by using sudo. The resulting candidate files may contain machine-specific paths, private network information or credentials embedded in script/config text. **Never commit or upload the entire staging directory.** Review/redact every item first. The printed report includes only asset names, sizes, hashes, modes and statuses; review names before sharing. This is preparation for source reconciliation, not installation. Personal notes, movies, credential stores, private keys, VPN profiles, caches and backup files are never intentionally gathered.
+
+Next: review the captured inventory, select portable sources, compare the same read-only audit on the secondary hosts, then implement and test approved deployment modules. The deployable portable kit cannot be certified before comparing the actual inventories and reviewing the newer host-only assets.
