@@ -55,3 +55,30 @@ Deterministic capture, detection, notifications and operator-approved response m
 Maintain separate records for observed behavior, deterministic findings, hypotheses, AI interpretations, and human decisions. All claimed capabilities must have repeatable acceptance evidence, including operation without AI, encrypted traffic limitations, loss of sensor visibility, alert dismissal, disk/CPU budgets, false-positive handling, recovery, and rollback. Document milestones and reviewed implementation artifacts in this dedicated journal.
 
 References: [Wireshark FAQ](https://www.wireshark.org/download/docs/faq), [Zeek documentation](https://docs.zeek.org/), [Suricata documentation](https://docs.suricata.io/).
+
+## 2026-12-21 — SNO-001 initiated: read-only inventory and threat model
+
+Status: IN PROGRESS — engineering plan recorded; Z890 host outputs not yet received. No new capability has been certified.
+
+### Work packages and acceptance gates
+
+| Gate | Scope | Acceptance evidence |
+|---|---|---|
+| SNO-001A | Host, installed executables, development libraries, interfaces and storage | Inventory records present/missing/unknown components, running kernel and available storage; no packages installed |
+| SNO-001B | Privilege and kernel observation surfaces | Existing capture executable ownership/capabilities, runtime permission checks, relevant kernel features and namespace limitations documented; no privilege changes or packet capture |
+| SNO-001C | Existing network controls and telemetry | Read-only review of routing, WireGuard, sockets, resolver and systemd services; sensitive addresses/keys/log contents remain local; no reachability probes or service changes |
+| SNO-001D | Resource and retention budget | Passive counter samples, estimated event and evidence storage requirements, candidate limits and disk-full behavior documented; no traffic generation |
+| SNO-001E | Threat model and architecture review | Evidence sources, blind spots, trust boundaries, detection hypotheses and non-AI baseline design reviewed; remaining gaps explicitly identified |
+
+### Preliminary threat model (hypotheses, not detected incidents)
+
+- Unexpected outbound connections, new listeners, repeated inbound connection attempts, possible DNS anomalies, unusual traffic volume, authentication failures, and unexpected tunnel status changes warrant contextual investigation. None alone proves compromise.
+- Protect host availability, confidentiality of operator and household traffic, SSH/VPN credentials, research datasets and observation integrity. Consider external actors, compromised applications or devices, configuration errors, and misuse of collector privileges.
+- Host observation does not automatically establish network-wide visibility. Encrypted traffic, VPN encapsulation, transient sockets, namespaces, missing sensors and packet loss limit interpretations.
+- Treat event records, captures, signatures and optional AI input as untrusted. Use least privilege and independent operator review. No payload acquisition, capture privileges granted, or protective actions during SNO-001.
+
+### Provisional architecture to evaluate
+
+Read-only host observation sources -> normalization and SQLite evidence store -> deterministic baseline/detection -> desktop notification -> local evidence viewer and diagnostic guidance. Optional local AI consumes bounded evidence through a read-only interface; it does not control the collector or enforcement. Select packet/flow engines only after inventory and measured baseline work. Keep raw sensitive observations out of Git; journal only reviewed, sanitized findings and acceptance outcomes.
+
+Next: run SNO-001A as the ordinary desktop user on the canonical Z890. Review its output before choosing further tests. A missing tool is an inventory finding, not permission to install it.
