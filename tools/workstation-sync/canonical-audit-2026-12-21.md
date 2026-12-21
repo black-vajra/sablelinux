@@ -38,3 +38,12 @@ Eight exact matches; five differences. Preserve the running workstation and revi
 The v0.1 DRM glob included connector names; the reported nine entries cannot be read as nine graphics cards. Filter exact card names. Discover loaded service instances as well as unit files; skip uninstantiated WG template instead of treating it as a manager failure. Expand the explicit inventory for newly identified local controllers and known supplicant paths. Missing /usr/local/bin directory listing does not imply missing individual files. No optical block device was observed at this instant; verify attached hardware independently.
 
 Next: inspect actual upper/lower Waybar bindings and module assets, capture changed configurations and reviewed scripts in a private staging directory, compare secondary audits and develop selectively deployable feature modules with tests/rollback. No kernel/ISO generation.
+
+## WS-SYNC-002 — private asset capture acceptance (2026-12-21)
+
+Canonical host capture ran successfully as the ordinary user from commit 2a276304daecc0e47e56d7f3ee15db356c30bfd7. Operator output: 29 private files captured (eight mapped matches, six mapped differences and 15 unmapped assets), three compiled binaries recorded by hash but not copied, one optional Mako configuration absent. No deployed files, services or repository working tree changed. This is capture acceptance, not source review or deployment acceptance.
+
+- Mapped differences: Sway config, upper Waybar config, bottom Waybar config and CSS, MIME defaults and window controller. MIME defaults are the sixth difference beyond the initial 13-file comparison.
+- Unmapped candidates: Foot config, Ardour controller, Record controller/CLI, DVD rip script, VPN watchdog/recovery and start/stop scripts, Wi-Fi CLI, Celluloid/projector icons and system/user WG service definitions.
+- Compiled helpers requiring reviewed source and build recipes: sable-calendar, sable-screencap-gui and sable-wg-notice. Do not distribute the captured host executables as authoritative source.
+- Review the six differences locally against the capture commit before selecting configuration fragments. Review newer scripts, image provenance, dependencies and unit permissions separately. Never publish the private capture in bulk. No kernel/ISO changes.
