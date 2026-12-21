@@ -1,0 +1,71 @@
+/* Optional desktop modules: append only blocks for selected, validated features.
+ * Replace @..._URI@ tokens with CSS-escaped, target-specific file URIs.
+ * Never install an unresolved template. */
+
+/* Celluloid */
+#custom-video {
+    font-family: "DejaVu Sans Mono", sans-serif;
+    font-size: 11px;
+    font-weight: normal;
+    color: #ffffff;
+    background-color: #000000;
+    border: 1px solid #555555;
+    border-radius: 6px;
+    margin: 3px 4px;
+    padding: 3px 12px;
+    min-width: 86px;
+    background-image: url("@CELLULOID_ICON_URI@");
+    background-repeat: no-repeat;
+    background-position: 8px center;
+    background-size: 20px 20px;
+    padding-left: 36px;
+}
+#custom-video:hover { background-color: #222222; color: #ffffff; }
+#custom-video.hidden { color: #aaaaaa; border-color: #444444; }
+
+/* Ardour */
+#custom-ardour {
+    font-family: "DejaVu Sans Mono", sans-serif;
+    font-size: 11px;
+    font-weight: normal;
+    color: #ffffff;
+    background-color: #000000;
+    border: 1px solid #555555;
+    border-radius: 6px;
+    margin: 3px 4px;
+    padding: 3px 12px;
+    min-width: 86px;
+    background-image: url("@ARDOUR_ICON_URI@");
+    background-repeat: no-repeat;
+    background-position: 8px center;
+    background-size: 20px 20px;
+    padding-left: 36px;
+}
+#custom-ardour:hover { background-color: #222222; color: #ffffff; }
+#custom-ardour.hidden { color: #aaaaaa; border-color: #444444; }
+
+/* Record */
+#custom-screencap {
+    font-family: "DejaVu Sans Mono", sans-serif;
+    font-size: 11px;
+    color: #8ec5ed;
+    background-color: #000000;
+    border: 1px solid #555555;
+    border-radius: 6px;
+    margin: 3px 4px;
+    padding: 3px 12px;
+    min-width: 86px;
+    background-image: url("@PROJECTOR_IDLE_URI@");
+    background-repeat: no-repeat;
+    background-position: 8px center;
+    background-size: 20px 20px;
+    padding-left: 36px;
+}
+#custom-screencap:hover { background-color: #222222; }
+#custom-screencap.recording {
+    color: #ff8888;
+    background-color: #54272c;
+    font-weight: bold;
+    background-image: url("@PROJECTOR_RECORDING_URI@");
+}
+#custom-screencap.setup { color: #f5c778; }

@@ -1,0 +1,71 @@
+{
+  "format_version": 1,
+  "top": {
+    "clock": {
+      "patch": {
+        "on-click": "\"$HOME/.local/bin/sable-calendar\" --toggle"
+      },
+      "requires": [
+        "sable-calendar executable and GTK runtime (recipe pending)"
+      ]
+    }
+  },
+  "bottom": {
+    "append_order": [
+      "custom/video",
+      "custom/ardour",
+      "custom/screencap"
+    ],
+    "modules": {
+      "custom/video": {
+        "config": {
+          "exec": "\"$HOME/.local/bin/sable-window-control\" io.github.celluloid_player.Celluloid status",
+          "interval": 1,
+          "return-type": "json",
+          "format": "{}",
+          "tooltip": true,
+          "on-click": "\"$HOME/.local/bin/sable-window-control\" io.github.celluloid_player.Celluloid toggle",
+          "on-click-right": "\"$HOME/.local/bin/sable-window-control\" io.github.celluloid_player.Celluloid focus"
+        },
+        "requires": [
+          "reviewed sable-window-control candidate",
+          "/usr/bin/celluloid",
+          "Celluloid icon with verified provenance"
+        ]
+      },
+      "custom/ardour": {
+        "config": {
+          "exec": "\"$HOME/.local/bin/sable-ardour-control\" ardour status",
+          "interval": 1,
+          "return-type": "json",
+          "format": "{}",
+          "tooltip": true,
+          "on-click": "\"$HOME/.local/bin/sable-ardour-control\" ardour toggle",
+          "on-click-right": "\"$HOME/.local/bin/sable-ardour-control\" ardour focus"
+        },
+        "requires": [
+          "reviewed sable-ardour-control",
+          "ardour9",
+          "verified installed Ardour icon"
+        ]
+      },
+      "custom/screencap": {
+        "config": {
+          "exec": "\"$HOME/.local/bin/sable-screencap-control\" status",
+          "return-type": "json",
+          "interval": 1,
+          "format": "{}",
+          "on-click": "\"$HOME/.local/bin/sable-screencap-control\" toggle",
+          "tooltip": true
+        },
+        "requires": [
+          "reviewed sable-screencap-control",
+          "sable-screencap-gui source/build recipe",
+          "wf-recorder",
+          "ffprobe",
+          "approved projector icons"
+        ]
+      }
+    }
+  }
+}

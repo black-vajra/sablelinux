@@ -47,3 +47,7 @@ Canonical host capture ran successfully as the ordinary user from commit 2a27630
 - Unmapped candidates: Foot config, Ardour controller, Record controller/CLI, DVD rip script, VPN watchdog/recovery and start/stop scripts, Wi-Fi CLI, Celluloid/projector icons and system/user WG service definitions.
 - Compiled helpers requiring reviewed source and build recipes: sable-calendar, sable-screencap-gui and sable-wg-notice. Do not distribute the captured host executables as authoritative source.
 - Review the six differences locally against the capture commit before selecting configuration fragments. Review newer scripts, image provenance, dependencies and unit permissions separately. Never publish the private capture in bulk. No kernel/ISO changes.
+
+## WS-SYNC-003 — six-file diff review
+
+All six hashes verified on Z890. Classifications and isolated candidate overlay fragments are recorded in [desktop reconciliation](profiles/desktop/README.md). Reconstructed window controller exact SHA256 match to installed source. HDMI wake binding stays host-specific; generated MIME handler is not portable. Remaining source/build review, icon provenance, target audits and deployment acceptance are open.
