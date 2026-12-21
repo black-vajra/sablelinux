@@ -1,0 +1,243 @@
+#!/usr/bin/env python3
+"""SableLinux workspace-aware taskbar controls."""
+
+import fcntl
+import json
+import os
+import re
+from pathlib import Path
+import subprocess
+import sys
+
+APPS = {
+    "ardour": {"label": "Ardour", "command": ["/usr/local/bin/ardour9"]},
+    "io.github.celluloid_player.Celluloid": {"label": "Celluloid", "command": ["/usr/bin/celluloid"]},
+    "firefox": {"label": "Firefox", "command": ["firefox"]},
+    "foot": {"label": "Foot", "command": ["foot"]},
+}
+
+runtime = Path(os.environ["XDG_RUNTIME_DIR"])
+session = Path(os.environ["SWAYSOCK"]).name
+STATE = runtime / f"gogomusic-test-control-{session}.json"
+LOCK = runtime / f"gogomusic-test-control-{session}.lock"
+
+
+def sway(*args):
+    return json.loads(subprocess.check_output(
+        ["swaymsg", "-r", *args], text=True
+    ))
+
+
+def workspace_identity(value):
+    """Normalize numbered desktops and legacy saved names."""
+    if value is None:
+        return None
+
+    value = str(value)
+
+    match = re.fullmatch(
+        r"([1-9]|10)(?::.*)?",
+        value,
+    )
+
+    if match:
+        return match.group(1)
+
+    return value
+
+
+def current_workspace():
+    return next(
+        w["name"] for w in sway("-t", "get_workspaces")
+        if w.get("focused")
+    )
+
+
+def all_windows():
+    matches = []
+
+    def walk(node, workspace=None):
+        if node.get("type") == "workspace":
+            workspace = node.get("name")
+
+        app_id = node.get("app_id")
+        props = node.get("window_properties") or {}
+
+        if props.get("class") == "Ardour-9.11.0":
+            app_id = "ardour"
+
+        if app_id:
+            matches.append({
+                "id": node["id"],
+                "app": app_id,
+                "workspace": workspace,
+                "focused": node.get("focused", False),
+            })
+
+        for child in (
+            node.get("nodes", [])
+            + node.get("floating_nodes", [])
+        ):
+            walk(child, workspace)
+
+    walk(sway("-t", "get_tree"))
+    return matches
+
+
+def load_state():
+    if not STATE.exists():
+        return {}
+    return json.loads(STATE.read_text())
+
+
+def save_state(state):
+    temp = STATE.with_suffix(".tmp")
+    temp.write_text(json.dumps(state))
+    temp.replace(STATE)
+
+
+def execute(window, command):
+    result = sway(
+        f"[con_id={window['id']}] {command}"
+    )
+
+    if not result or not all(
+        item.get("success") for item in result
+    ):
+        raise RuntimeError(f"Sway command failed: {result}")
+
+
+def hide(window, workspace, state):
+    key = str(window["id"])
+    state[key] = workspace_identity(workspace)
+    save_state(state)
+
+    try:
+        execute(window, "move scratchpad")
+    except Exception:
+        state.pop(key, None)
+        save_state(state)
+        raise
+
+
+def restore(window, state):
+    execute(window, "scratchpad show")
+    state.pop(str(window["id"]), None)
+    save_state(state)
+    execute(window, "floating disable")
+
+
+def main():
+    if len(sys.argv) != 3:
+        sys.exit("Usage: sable-window-control APP ACTION")
+
+    app, action = sys.argv[1:]
+
+    if app not in APPS:
+        sys.exit("Unsupported application")
+
+    if action not in ("status", "toggle", "focus"):
+        sys.exit("Unknown action")
+
+    workspace = current_workspace()
+    windows = all_windows()
+    state = load_state()
+
+    # Discard records for closed or externally restored windows.
+    scratch_ids = {
+        str(w["id"]) for w in windows
+        if w["workspace"] == "__i3_scratch"
+    }
+
+    clean = {
+        key: value for key, value in state.items()
+        if key in scratch_ids
+    }
+
+    if clean != state:
+        state = clean
+        save_state(state)
+
+    visible = [
+        w for w in windows
+        if w["app"] == app
+        and w["workspace"] == workspace
+    ]
+
+    hidden = [
+        w for w in windows
+        if w["app"] == app
+        and w["workspace"] == "__i3_scratch"
+        and workspace_identity(
+            state.get(str(w["id"]))
+        ) == workspace_identity(workspace)
+    ]
+
+    info = APPS[app]
+    total = len(visible) + len(hidden)
+
+    if action == "status":
+        text = info["label"]
+
+        if total == 0:
+            status = "closed"
+            text += " [closed]"
+        elif not visible:
+            status = "hidden"
+            text += " [hidden]"
+        elif total > 1:
+            status = "multiple"
+            text += f" [{len(visible)}/{total}]"
+        else:
+            status = "visible"
+
+        print(json.dumps({
+            "text": info["label"],
+            "class": status,
+            "tooltip": (
+                f"{info['label']} — Workspace {workspace}\n"
+                f"{len(visible)} visible, {len(hidden)} hidden"
+            ),
+        }))
+        return
+
+    if total == 0:
+        subprocess.Popen(
+            info["command"],
+            start_new_session=True,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+            close_fds=True,
+        )
+        return
+
+    if action == "toggle":
+        if visible:
+            for window in visible:
+                if current_workspace() != workspace:
+                    break
+                hide(window, workspace, state)
+        else:
+            for window in hidden:
+                if current_workspace() != workspace:
+                    break
+                restore(window, state)
+
+    elif action == "focus":
+        if current_workspace() != workspace:
+            return
+
+        if visible:
+            window = next(
+                (w for w in visible if w["focused"]),
+                visible[0],
+            )
+            execute(window, "focus")
+        elif hidden:
+            restore(hidden[0], state)
+
+
+if __name__ == "__main__":
+    with LOCK.open("a") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        main()

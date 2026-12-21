@@ -31,7 +31,8 @@
           "reviewed sable-window-control candidate",
           "/usr/bin/celluloid",
           "Celluloid icon with verified provenance"
-        ]
+        ],
+        "scope": "optional-secondary-with-prerequisites"
       },
       "custom/ardour": {
         "config": {
@@ -47,7 +48,9 @@
           "reviewed sable-ardour-control",
           "ardour9",
           "verified installed Ardour icon"
-        ]
+        ],
+        "scope": "canonical-z890-only",
+        "eligible_for_secondary_deployment": false
       },
       "custom/screencap": {
         "config": {
@@ -63,9 +66,15 @@
           "sable-screencap-gui source/build recipe",
           "wf-recorder",
           "ffprobe",
-          "approved projector icons"
-        ]
+          "approved projector icons",
+          "GTK GUI source/build and duration verification; no binary copying"
+        ],
+        "scope": "optional-secondary-with-prerequisites"
       }
-    }
+    },
+    "secondary_append_order": [
+      "custom/video",
+      "custom/screencap"
+    ]
   }
 }

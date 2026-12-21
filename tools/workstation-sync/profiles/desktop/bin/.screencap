@@ -1,0 +1,100 @@
+#!/bin/bash
+
+set -euo pipefail
+
+FILENAME="${1:-}"
+DURATION="${2:-}"
+DEST="$HOME/Videos/Recordings"
+
+if [[ -z "$FILENAME" ]]; then
+    echo "Usage: .screencap filename.mkv [HH:MM:SS]"
+    exit 1
+fi
+
+if [[ "$FILENAME" == */* || "$FILENAME" != *.mkv ]]; then
+    echo "Please provide a filename ending in .mkv"
+    exit 1
+fi
+
+if [[ -z "$DURATION" ]]; then
+    read -r -p "Recording duration (HH:MM:SS): " DURATION
+fi
+
+if [[ ! "$DURATION" =~ ^([0-9]+):([0-5][0-9]):([0-5][0-9])$ ]]; then
+    echo "Invalid duration. Use HH:MM:SS"
+    exit 1
+fi
+
+IFS=: read -r HOURS MINUTES SECONDS_PART <<< "$DURATION"
+
+TOTAL=$((10#$HOURS * 3600 \
+       + 10#$MINUTES * 60 \
+       + 10#$SECONDS_PART))
+
+if (( TOTAL <= 0 )); then
+    echo "Recording duration must be greater than zero."
+    exit 1
+fi
+
+mkdir -p "$DEST"
+
+OUT="$DEST/$FILENAME"
+
+if [[ -e "$OUT" || -L "$OUT" ]]; then
+    echo "ERROR: File already exists:"
+    echo "$OUT"
+    exit 1
+fi
+
+MONITOR="$(pactl get-default-sink).monitor"
+
+echo
+echo "=== SABLE SCREEN RECORDER ==="
+echo "Filename: $FILENAME"
+echo "Duration: $DURATION"
+echo "Seconds:  $TOTAL"
+echo "Audio:    $MONITOR"
+echo "Output:   $OUT"
+
+echo
+echo "Select the screen region to record..."
+
+REGION=$(slurp) || exit 1
+
+[[ -n "$REGION" ]] || exit 1
+
+echo
+echo "=== RECORDING STARTED ==="
+echo "Start: $(date '+%H:%M:%S')"
+echo "Expected finish: $(date -d "+$TOTAL seconds" '+%F %H:%M:%S')"
+echo "Press Ctrl+C to stop early."
+
+STATUS=0
+
+timeout --foreground --signal=INT "${TOTAL}s" \
+    wf-recorder \
+    --no-dmabuf \
+    --no-damage \
+    --framerate=30 \
+    --geometry="$REGION" \
+    --audio="$MONITOR" \
+    --codec=libx264 \
+    --file="$OUT" || STATUS=$?
+
+if [[ "$STATUS" != 0 && "$STATUS" != 124 && "$STATUS" != 130 ]]; then
+    echo "Recording error: exit status $STATUS"
+    exit "$STATUS"
+fi
+
+echo
+echo "=== VERIFY RECORDING ==="
+
+ffprobe -v error \
+    -show_entries format=duration,size \
+    -of default=noprint_wrappers=1 \
+    "$OUT"
+
+echo
+echo "=== RECORDING FINISHED ==="
+ls -lh "$OUT"
+echo "Saved to: $OUT"

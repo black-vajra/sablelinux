@@ -20,3 +20,10 @@
 Review the privately staged Ardour and recorder controllers, CLI, Foot config, WG scripts/units and wifi-connect before promotion. Locate canonical source/build recipes for Calendar, recorder GUI and WG notice; review icon provenance (Celluloid, projector pair, Ardour installed icon). The existing sensor and LAN/WG indicators already match Git. Preserve their actual module bindings, CSS, tooltip text and sensor menu, not only script binaries.
 
 Next: bounded desktop source review and comparable target audits. No automatic deployment or Ansible installation authorized by these candidate assets.
+
+## Operator scope clarification — 2026-12-21
+
+- The existing HDMI wake binding works on Z890 and Pavilion; preserve both installations unchanged. Do not deploy the binding to laptops. A standalone display wake candidate is cataloged in [available scripts](../../../available-scripts/README.md) for the next release, no automatic activation.
+- Ardour, its controller/button and audio-production dependencies are Z890-only during this migration; Pavilion and laptops are excluded. A later EliteBook evaluation is a separate decision. The preserved Ardour source is in canonical-only/, not the secondary payload. Explicit secondary module order omits Ardour; do not render its CSS on secondary hosts.
+- Recorder CLI/controller and Foot configuration are captured exactly from the supplied source review; syntax checks only. The Record GUI remains blocked on reviewed source/build recipe and functional acceptance. Do not replace the working Z890 implementation. Preserve target-specific Foot settings until reviewed.
+- Scope ordinary desktop functionality and selected media to the Pavilion first. Compare the target before choosing installs or changing services; no kernel, ISO or research changes.

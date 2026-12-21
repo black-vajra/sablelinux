@@ -1,0 +1,220 @@
+#!/usr/bin/env python3
+
+import datetime
+import fcntl
+import json
+import os
+from pathlib import Path
+import shutil
+import signal
+import subprocess
+import sys
+import time
+
+HOME = Path.home()
+GUI = HOME / ".local/bin/sable-screencap-gui"
+DEST = HOME / "Videos/Recordings"
+
+RUN = Path(os.environ["XDG_RUNTIME_DIR"]) / "sable-screencap"
+RUN.mkdir(mode=0o700, exist_ok=True)
+
+STATE = RUN / "state.json"
+STOP = RUN / "stop"
+LOCK = RUN / "lock"
+
+LOGDIR = HOME / ".local/state/sable-screencap"
+LOGDIR.mkdir(parents=True, exist_ok=True)
+LOG = LOGDIR / "recorder.log"
+
+
+def error(message):
+    subprocess.run([str(GUI), "--error", str(message)])
+
+
+def busy():
+    with LOCK.open("a") as lock:
+        try:
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            return False
+        except BlockingIOError:
+            return True
+
+
+def clock(seconds):
+    h, remainder = divmod(max(0, int(seconds)), 3600)
+    m, s = divmod(remainder, 60)
+    return f"{h:02}:{m:02}:{s:02}"
+
+
+def status():
+    result = {
+        "text": "Record",
+        "class": "idle",
+        "tooltip": "Start Sable Screen Recorder"
+    }
+
+    if busy():
+        try:
+            state = json.loads(STATE.read_text())
+            elapsed = time.monotonic() - state["started"]
+
+            result = {
+                "text": "REC " + clock(elapsed),
+                "class": "recording",
+                "tooltip": "Click to stop recording"
+            }
+
+            if STOP.exists():
+                result["text"] = "Finalizing…"
+
+        except (OSError, ValueError, KeyError):
+            result = {
+                "text": "⏺ Setup",
+                "class": "setup",
+                "tooltip": "Select recording options"
+            }
+
+    print(json.dumps(result))
+
+
+def worker():
+    with LOCK.open("a") as lock:
+        try:
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            return
+
+        STATE.unlink(missing_ok=True)
+        STOP.unlink(missing_ok=True)
+
+        process = None
+
+        try:
+            default = datetime.datetime.now().strftime(
+                "Recording-%Y%m%d-%H%M%S.mkv")
+
+            dialog = subprocess.run(
+                [str(GUI), default],
+                capture_output=True, text=True)
+
+            if dialog.returncode != 0:
+                return
+
+            name, h, m, s, audio = dialog.stdout.splitlines()
+
+            if not name or "/" in name or not name.endswith(".mkv"):
+                error("Please enter a filename ending in .mkv")
+                return
+
+            duration = int(h) * 3600 + int(m) * 60 + int(s)
+
+            DEST.mkdir(parents=True, exist_ok=True)
+            output = DEST / name
+
+            if output.exists() or output.is_symlink():
+                error("That recording already exists.")
+                return
+
+            region = subprocess.run(
+                ["slurp"], capture_output=True, text=True)
+
+            if region.returncode != 0 or not region.stdout.strip():
+                return
+
+            cmd = [
+                "wf-recorder",
+                "--no-dmabuf",
+                "--no-damage",
+                "--framerate=30",
+                "--geometry=" + region.stdout.strip(),
+                "--codec=libx264",
+                "--file=" + str(output)
+            ]
+
+            if audio == "1":
+                sink = subprocess.check_output(
+                    ["pactl", "get-default-sink"], text=True).strip()
+
+                cmd.append("--audio=" + sink + ".monitor")
+
+            process = subprocess.Popen(
+                cmd, stdin=subprocess.DEVNULL)
+
+            started = time.monotonic()
+
+            tmp = RUN / "state.tmp"
+            tmp.write_text(json.dumps({
+                "started": started,
+                "filename": name,
+                "duration": duration
+            }))
+            tmp.replace(STATE)
+
+            while process.poll() is None:
+                expired = (
+                    duration > 0 and
+                    time.monotonic() - started >= duration
+                )
+
+                if expired or STOP.exists():
+                    process.send_signal(signal.SIGINT)
+                    break
+
+                time.sleep(0.2)
+
+            rc = process.wait()
+
+            if rc not in (0, -signal.SIGINT, 130):
+                raise RuntimeError(f"Recorder exited with status {rc}")
+
+            if not output.is_file() or output.stat().st_size == 0:
+                raise RuntimeError("No recording was produced.")
+
+            subprocess.run(
+                ["ffprobe", "-v", "error", str(output)],
+                check=True)
+
+            if shutil.which("notify-send"):
+                subprocess.run([
+                    "notify-send", "Sable Screen Recorder",
+                    f"Recording saved: {name}"
+                ], check=False)
+
+        except Exception as exc:
+            print("ERROR:", exc, flush=True)
+            error(f"{exc}\n\nDiagnostic log:\n{LOG}")
+
+        finally:
+            if process is not None and process.poll() is None:
+                process.send_signal(signal.SIGINT)
+                process.wait()
+
+            STATE.unlink(missing_ok=True)
+            STOP.unlink(missing_ok=True)
+
+
+def toggle():
+    if busy():
+        if STATE.exists():
+            STOP.touch()
+        return
+
+    with LOG.open("a") as log:
+        subprocess.Popen(
+            [sys.executable, __file__, "worker"],
+            stdin=subprocess.DEVNULL,
+            stdout=log,
+            stderr=log,
+            start_new_session=True)
+
+
+mode = sys.argv[1] if len(sys.argv) > 1 else "toggle"
+
+if mode == "status":
+    status()
+elif mode == "toggle":
+    toggle()
+elif mode == "worker":
+    worker()
+else:
+    sys.exit("Unknown command")
