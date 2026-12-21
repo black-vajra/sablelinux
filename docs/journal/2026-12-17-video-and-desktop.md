@@ -37,3 +37,53 @@ Sway reported `io.github.celluloid_player.Celluloid`. The GSettings namespace us
 - The first reload lost the bottom bar. The cause was not established. Restoring backups and starting the lower process recovered it. A temporary test bar isolated the button. Permanent changes used a targeted lower-bar restart, log check and rollback. Preserve the upper bar. Verify visibility and interaction after restart and login.
 
 Capture reviewed copies of the helper source, rip script, player build recipes, controller, Waybar files, icon generation and session startup from Z890. Replace absolute home paths with per-user installation templates. Exclude backups, logs, personal configuration and media. This journal does not archive those host files.
+
+
+## 2026-12-21 · Recipe recovery and Pavilion migration checkpoint
+
+Canonical Z890 (kernel 6.16.1-sable-portable-test1) retained the original build cache and ten historical Celluloid logs. Celluloid 0.29, executable SHA256 `715e3e8a9821daf1b56a4ede62c9ec606023310448d9135ea51bf02826c75836`, was verified by local version and linkage inspection. The Pavilion (sable-hp, kernel 6.16.1-sable-beta1-test1) has the compiler, Meson, Ninja, gettext, GLib/GIO 2.87.3, HarfBuzz 10.2.0, epoxy 1.5.10, Wayland 1.23.1, DRM 2.4.124 and EGL/GLES 25.0.1; pkg-config and shared-library inventory did not find GTK4, libadwaita, libmpv, Graphene, AppStream or libxmlb. libxslt was also not detected by pkg-config. Standalone mpv is present. Canonical epoxy is 1.5.11. Treat GTK4/Celluloid as an optional package group, not a prerequisite for the core desktop. Defer compilation while the Pavilion movie transfer is in progress; no packages or services changed during this audit.
+
+### Retained source archive inventory
+
+Observed SHA256 from the canonical cache (`~/.cache/sable-builds`). Filenames are normalized; these are local artifact identity records, not upstream authenticity attestations. The three Celluloid Debian source files were retained together in the player build subdirectory; mpv archive was at the cache root. All others were under the celluloid subdirectory.
+
+```text
+db4439db6a33de3ca1041473501610844ddf1b72ae23016c05242c681c380b4d AppStream-1.0.6.tar.xz
+4401d4e231d842c2de8242395a74a395ca468cd96f5f610d822df33594898a70 desktop-file-utils-0.28.tar.xz
+a37bb0e78a419dcbeaa9c7027bcff52f5ec2367c25ec859da31dfde2928f279a graphene-1.10.8.tar.xz
+e1817c650ddc3261f9a8345b3b22a26a5d80af154630dedc03cc7becefffd0fa gtk-4.18.6.tar.xz
+620e3468faec2ea8685d32c46a58469b850ef63040b3565cde05959825b48227 harfbuzz-10.2.0.tar.xz
+511f67bf4b51aa77f17c45adbff533242b50f1e370fe49a5706b6341902fac87 iso-codes-v4.18.0.tar.gz
+6b9a7cd29a12bb95598f5750e8763cee78836a1a207f85b74d8b3275b27e87ca itstool-2.0.7.tar.bz2
+5eacc5550f0bdbba6a1568aebf25a3d88f5ee07d6b558becc6fd9487579c9a29 libadwaita-1.7.6.tar.xz
+11f0bb3709a4f20285507419d7618f3877a425c0131ea8df40fe6196129df15d libsass-3.6.6.tar.gz
+ab86eb2073592448a4e0263ab56e222de092c0a3964b66a8d696cac071c8ee3c libxmlb-0.3.23.tar.xz
+5a3d6b383ca5afc235b171118e90f5ff6aa27e9fea3303065231a6d403f0183a libxslt-1.1.43.tar.xz
+528d4e6561b62d48d30da0ba5a9f7cf34a568131db334a8500699fb21e6b78c9 celluloid_0.29-3.debian.tar.xz
+ba096527401dd2b33c69ac29992a13c14b7335b227e95063850ba31c69ad27d1 celluloid_0.29-3.dsc
+c4fa8e21647f39253709bad1939fe3d376abd07e05c2c02fb235c23375aa810a celluloid_0.29.orig.tar.gz
+608dc9002b45a91d11ed59e352469ecc05e4f58fc1259fc9a9f5b8f0f8348a03 sassc-3.6.2.tar.gz
+2ca92437affb62c2b559b4419ea4785c70d023590500e8a52e95ea3ab4554683 mpv-0.39.0.tar.gz
+```
+
+### Recovered explicit Meson options
+
+All nine saved configurations used prefix=/usr and buildtype=release. HarfBuzz explicitly used libdir=/usr/lib64; all others used libdir=lib. Preserve that distinction until a clean build establishes a consistent library layout.
+
+| Component | Explicit options beyond common prefix, libdir, buildtype |
+| --- | --- |
+| HarfBuzz 10.2.0 | glib=enabled, freetype=enabled, introspection=disabled, tests=disabled, docs=disabled |
+| libxmlb 0.3.23 | gtkdoc=false, introspection=false |
+| Graphene 1.10.8 | introspection=disabled |
+| desktop-file-utils 0.28 | none |
+| GTK 4.18.6 | wayland-backend=true, introspection=disabled, vulkan=disabled, media-gstreamer=disabled, build-demos=false, build-examples=false, build-tests=false, build-testsuite=false, documentation=false |
+| libadwaita 1.7.6 | introspection=disabled, vapi=false, tests=false, examples=false |
+| Celluloid 0.29 | none |
+| AppStream 1.0.6 | apidocs=false, stemming=false, gir=false, vapi=false |
+| mpv 0.39.0 shared library | libmpv=true, cplayer=false, gl=enabled, wayland=enabled, pipewire=disabled, pulse=enabled, drm=disabled, gbm=disabled |
+
+These are recovered command-line settings, not full clean-build recipes. Source authentication, the Debian patch series/application, missing dependency acquisition (including epoxy provenance), HarfBuzz repair, AppStream documentation change, stray include flag root cause, non-Meson component options and complete clean build/tests remain open. Do not ship generated build trees as release inputs.
+
+### WS-SYNC-002 · Pavilion controller deployment
+
+The canonical repository profile controller was installed on the Pavilion after Python syntax validation and backup. Both source and destination SHA256 matched `2b6b08809cee221f6937bcc4d87a1a4447cf1351ac028cbf95f6220a12715767`. Interactive launch/hide/restore/focus and cross-workspace tests remain pending. Existing Pavilion HDMI-A-1 wake shortcut, terminal theme and upper Waybar preserved. Ardour explicitly excluded from this secondary workstation.
