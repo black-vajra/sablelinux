@@ -27,21 +27,23 @@ Sources: [November 19](2026-11-19.md), [November 23](2026-11-23.md), [November 2
 
 ### Networking, connectivity and privacy
 
-Sources: [November 26](2026-11-26.md), [December 1](2026-12-01.md), [December 19](2026-12-19-local-lan-engineering.md), [Network privacy](2026-12-21-network-privacy-engineering.md)
+Sources: [November 26](2026-11-26.md), [December 1](2026-12-01.md), [December 19](2026-12-19-local-lan-engineering.md), [Network privacy](2026-12-21-network-privacy-engineering.md), [December 21 host engineering](2026-12-21.md)
 
 - [ ] **NET-REL-001** — Fix missing sshdgenkeys.service dependency or equivalent first-start generation; ship neutral OpenSSH defaults with approved no-remote-root policy, disabled-by-default service and no private usernames/ports/backups/keys; test independent identity and authentication.
 - [ ] **NET-REL-002** — Resolve IPv6 policy routing, required Netfilter modules/tables (including xt_comment, xt_connmark and IPv6 raw), full-tunnel activation/teardown and failure cleanup; executable QEMU and installed/physical regressions, IPv4/IPv6 leak behavior, verify sysctl persistence. Preserve working administrative split tunnel; full tunnel only where required.
 - [ ] **NET-REL-003** — Review device-local firewall/SSH exposure, service presets and relay firewall persistence without disrupting private access; distinguish local policy from relay policy.
 - [ ] **NET-FLEET-001** — Validate DHCP reservation persistence across renewals, fleet current-state reconciliation and reproducible private provisioning; already verified LAN SSH and administrative split-tunnel access are not reimplementation tasks.
-- [ ] **NET-WATCH-001** — Qualify independent VPN outage/recovery watchdog, prominent desktop warning, logging, acknowledgment, false-positive handling, restart/login and any separately approved bounded recovery; prior reachability indicator and observed outage recovery are evidence, not final watchdog acceptance.
+- [ ] **NET-WATCH-001** — Capture and qualify existing VPN warning/recovery implementation; operator reports completed host work and WG-002 manual recovery passed. Remaining: actual source/service provenance, bounded automatic recovery, persistent logging, acknowledgment/recurrence, false positives, restart/login and release integration. [December 21](2026-12-21.md)
+- [ ] **NET-VPN-CTRL-001** — Capture reviewed `.vpn-stop` and `.vpn-start` source and validate deliberate unmonitored stop versus monitored start, service ordering and no unwanted reconnect/warning, reboot and LAN preservation; operator accepted the controls already. [December 21](2026-12-21.md)
 - [ ] **BLFS-NET-PRIVACY-001** — Evaluate threat model and measurable metadata privacy: encrypted DNS (DoH/DoT/tunnel resolver), DNS-over-tunnel with direct HTTPS, ECH negotiation/fallback, tracking/HTTPS-only and selective relay routing. Authorized controlled captures, IPv4/IPv6 and outage behavior, bandwidth/metadata comparisons and rollback; preserve split tunnel/LAN SSH.
 - [ ] **NET-WIFI-UI-001** — Implement graphical wifi-connect using existing backend, safe credential handling, adapter/scan/security/hidden-network selection, errors/cancel/retry and reboot reconnect tests. [Installer objectives](../architecture/2026-12-17-release-inventory.md)
 
 ### Desktop, applications and multimedia
 
-Sources: [November 19](2026-11-19.md), [December 1](2026-12-01.md), [December 15](2026-12-15.md), [December 17](2026-12-17-video-and-desktop.md)
+Sources: [November 19](2026-11-19.md), [December 1](2026-12-01.md), [December 15](2026-12-15.md), [December 17](2026-12-17-video-and-desktop.md), [December 21](2026-12-21.md)
 
 - [ ] **DESK-001** — Finish release rootfs/clean-user qualification of dual Waybar, workspace registry and app controls, menu lifecycle/concurrency, polling overhead, session/reboot, rollback and stale-path tests; verify Firefox/Celluloid icon provenance, portable templates and screenshot bindings. Existing fleet deployment and desktop functionality are complete.
+- [ ] **DESK-REC-001** — Capture existing `.screencap`, `sable-screencap-control`, Record Waybar assets and dependencies; region capture with desktop audio has host evidence. Finish duration-default correction verification, timed/manual stop, status, cancellation, duplicate-start and clean-install/optional provisioning tests. [December 21](2026-12-21.md)
 - [ ] **DESK-002** — Finish and ship SableLinux Sway Desktop User Manual based on tested controls; qualify Foot navigation settings, Waybar, audio, screenshots, power/session actions, graphical file manager and desktop utilities; validate hardware-neutral audio device selection/persistence.
 - [ ] **DESK-003** — Evaluate standardized display idle policy (deferred); preserve accepted always-visible bars and existing desktop behaviors.
 - [ ] **BLFS-DESKTOP-CALENDAR-001** — Next rollout: package Sable Calendar and clock integration, exclude personal notes; qualify toggle/dismissal, date/note persistence and unsaved-change handling on clean installation.
@@ -104,4 +106,4 @@ Sources: [Dedicated journal](SableNet-Observatory.md) — separate project; init
 - [ ] **SNO-010** — Qualify reproducible installation, performance, privacy, usability and recovery; core works without AI.
 
 ---
-Initial count: 58 outstanding checklist entries. This is a count of grouped work packages, not estimates of effort. Release-blocker priority: SL-CRIT-001 and release privacy/composition/metadata gates, then canonical inputs and ordered release validation; parallel feature research may proceed under its approved scope without bypassing these gates.
+Initial count: 58 outstanding checklist entries; December 21 host-work reconciliation: 60 (two new source-capture/qualification entries, not two new feature implementations). This is a count of grouped work packages, not estimates of effort. Release-blocker priority: SL-CRIT-001 and release privacy/composition/metadata gates, then canonical inputs and ordered release validation; parallel feature research may proceed under its approved scope without bypassing these gates.
