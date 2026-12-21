@@ -11,7 +11,7 @@ Bring existing installations to agreed feature parity without imaging the canoni
 | Group | Functions to inspect and test | Available source / evidence |
 |---|---|---|
 | Sway | Dual persistent bars; numbered desktops, names, workspace create/select/remove with safeguards; keyboard move/select; tiling/floating/fullscreen/scratchpad; Fuzzel launcher; Mako notifications; lock/idle; screenshot full/region/clipboard | configs/desktop/sway/config, configs/desktop/fuzzel/, configs/desktop/waybar/sable-workspace-control; Nov 19, Dec 1 journal |
-| Top Waybar | Workspace indicators and manager, clock, CPU/memory, sensor menu, audio mute, LAN/WG status, keyboard/battery where applicable, power menu (screen lock, log off, reboot, shutdown) | configs/desktop/waybar/; Nov 19, Dec 1 journal |
+| Top Waybar | Workspace indicators and manager, clock, CPU/memory, thermometer icon and per-chip temperature summary, detailed hover tooltip and click-to-open Fuzzel sensor snapshot, audio mute, LAN/WG status, keyboard/battery where applicable, power menu (screen lock, log off, reboot, shutdown) | configs/desktop/waybar/; Nov 19, Dec 1 journal |
 | Bottom Waybar | Foot/Firefox launch/hide/restore/focus per workspace; fixed labels, tooltips, state shading; Celluloid same controls, Ardour launcher and Record button | Tracked bottom-config has Foot/Firefox only; Dec 17 and 21 journals, Ardour host report. Capture recent installed additions separately. |
 | Terminal / files | Foot scrollback and navigation, mouse wheel, full/region screenshots, clipboard, Thunar, MIME defaults | docs/user-guide/sway-desktop.md, configs/live/mimeapps.list; verify Foot config and graphical file management |
 | Calendar | Sable Calendar v0.6.2, click clock opens/toggles, note persistence, unsaved-change handling | Dec 15 journal; capture source/recipe without notes |
@@ -19,7 +19,7 @@ Bring existing installations to agreed feature parity without imaging the canoni
 | DVD extraction | `~/.rip`, private FFmpeg/DVD libraries, title helper, custom naming, optical permissions | Dec 17 journal; capture recipes and scripts, only offer with an applicable drive |
 | Record | `.screencap`, sable-screencap-control, region capture, audio, output, timer and stop, projector icons | Dec 21 journal; capture source; verify duration default, graceful stop, output and single worker |
 | Audio production | Ardour 9.11 and launcher, JACK/LV2/PipeWire interfaces | Dec 18 host work, not yet captured in BLFS journal; verify installed executable, source and dependencies |
-| Networking | wifi-connect CLI, Ethernet, WG split tunnel, actual relay-reachability status, LAN/SSH, watchdog, recovery, .vpn-stop/.vpn-start | Nov 26, Dec 1, Dec 19, Dec 21 journal; newer control source not yet archived. Unique peer keys/credentials/configuration on each target. |
+| Networking | wifi-connect CLI, Ethernet, WG split tunnel, actual relay-reachability status, VPN/LAN indicator text and hover messages, LAN/SSH, watchdog, recovery, .vpn-stop/.vpn-start | Nov 26, Dec 1, Dec 19, Dec 21 journal; newer control source not yet archived. Unique peer keys/credentials/configuration on each target. |
 | Admin | sable-desktop-deploy, Git sync, research open/close/guard, validated tar/ACL support, backup procedures | scripts/admin/, tools/git-sync/, tools/maintenance/, docs/administration/CHEATSHEET.md; role-selective |
 | Optional engineering/research | QEMU/KVM, ROCm/llama.cpp, scientific Python and Rubin workloads, GoGoMusic | Existing host work; don't replicate collection authority, model files, research data or Z890-only compute settings unintentionally. |
 
@@ -36,7 +36,7 @@ To keep a private local report:
     umask 077
     python3 tools/workstation-sync/audit.py > "$HOME/workstation-audit-$(hostname).txt"
 
-The report includes host/kernel, known executables, hashes of explicit files, Waybar module names, service states, capability counts and local script basenames. It does not print file contents, credentials, IP addresses or logs or connect to the network. Names can still reveal private workflow details; inspect before sharing, do not commit raw reports. Run without sudo. Missing PATH entries, inaccessible files, JSONC/included modules and unavailable service managers require manual review. Do not mistake file hash equality or a process state for test results.
+The report includes host/kernel, known executables, hashes of explicit files (including the screen-recording GUI and Ardour controller), Waybar module names, service states, capability counts and local script basenames. See the [canonical audit checkpoint](canonical-audit-2026-12-21.md). It does not print file contents, credentials, IP addresses or logs or connect to the network. Names can still reveal private workflow details; inspect before sharing, do not commit raw reports. Run without sudo. Missing PATH entries, inaccessible files, JSONC/included modules and unavailable service managers require manual review. Do not mistake file hash equality or a process state for test results.
 
 ## Phase B — assemble the reviewed portable kit
 
@@ -48,6 +48,6 @@ The report includes host/kernel, known executables, hashes of explicit files, Wa
 
 ## Phase C — confirmation
 
-Check each applicable group above using actual operations: workspace create/rename/delete, two-workspace app launch/hide/restore, audio selection/mute, screenshot and clipboard, calendar open/save/dismiss, local media playback, DVD (if supported), short Record recording and graceful stop, independent network indicator and deliberate VPN stop/monitored start under approved conditions, graphical restart/reboot, and rollback. Do not deliberately disrupt active research or remote sessions; test networking with local access and user approval. Preserve logs privately and record sanitized conclusions and source hashes.
+Check each applicable group above using actual operations: workspace create/rename/delete, two-workspace app launch/hide/restore, VPN and LAN indicator text/colors/hover details and any actual installed click behavior, thermometer icon/summary/hover and click sensor menu (fresh snapshot), audio selection/mute, screenshot and clipboard, calendar open/save/dismiss, local media playback, DVD (if supported), short Record recording and graceful stop, independent network indicator and deliberate VPN stop/monitored start under approved conditions, graphical restart/reboot, and rollback. Do not deliberately disrupt active research or remote sessions; test networking with local access and user approval. Preserve logs privately and record sanitized conclusions and source hashes.
 
 Next: run Phase A on Z890, review the results, then run the same non-mutating audit on secondary hosts. The deployable portable kit cannot be certified before comparing the actual inventories and capturing the newer host-only assets.

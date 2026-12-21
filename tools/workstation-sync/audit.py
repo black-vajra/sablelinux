@@ -3,6 +3,7 @@
 import hashlib
 import json
 import os
+import re
 from pathlib import Path
 import shutil
 import stat
@@ -24,11 +25,13 @@ FILES = [
     "~/.local/bin/sable-workspace-label", "~/.local/bin/sable-network-status",
     "~/.local/bin/sable-power-menu", "~/.local/bin/sable-sensors",
     "~/.local/bin/sable-calendar", "~/.local/bin/sable-screencap-control",
+    "~/.local/bin/sable-screencap-gui", "~/.local/bin/sable-ardour-control",
     "~/.local/bin/.screencap", "~/.screencap", "~/.rip", "~/.play",
     "~/.local/bin/sable-vpn-watchdog", "~/.local/bin/sable-wg-notice",
     "~/.local/bin/.vpn-stop", "~/.local/bin/.vpn-start", "~/.vpn-stop", "~/.vpn-start",
     "~/.local/bin/sable-desktop-deploy", "/usr/local/bin/wifi-connect",
     "/usr/local/sbin/sable-wg-recovery", "/usr/local/bin/sable-git-sync-v2",
+    "/usr/local/sbin/wpa_supplicant", "/usr/local/sbin/wpa_passphrase",
 ]
 SYSTEM_UNITS = ["systemd-networkd.service", "systemd-resolved.service", "sshd.service", "boinc-client.service"]
 USER_UNITS = ["pipewire.service", "wireplumber.service", "pipewire-pulse.service"]
@@ -86,19 +89,20 @@ def modules(name):
 def units(scope, base):
     cmd = ["systemctl"] + (["--user"] if scope == "user" else [])
     _, unit_files = run(cmd + ["list-unit-files", "--no-pager", "--no-legend", *UNIT_PATTERNS])
+    _, loaded_units = run(cmd + ["list-units", "--all", "--type=service", "--plain", "--no-pager", "--no-legend", *UNIT_PATTERNS])
     names = set(base)
-    for line in unit_files.splitlines():
+    for line in (unit_files + "\n" + loaded_units).splitlines():
         fields = line.split()
-        if fields and fields[0].endswith(".service"):
+        if fields and fields[0].endswith(".service") and not fields[0].endswith("@.service"):
             names.add(fields[0])
     for name in sorted(names):
         rc, result = run(cmd + ["show", "-p", "LoadState", "-p", "ActiveState", "-p", "UnitFileState", "--", name])
         # Output only state properties, not ExecStart, paths or logs.
         state = " ".join(line for line in result.splitlines() if line.startswith(("LoadState=", "ActiveState=", "UnitFileState=")))
-        print(f"{scope} {name}: {state or 'UNKNOWN (manager unavailable)'}")
+        print(f"{scope} {name}: {state or 'UNKNOWN (no state returned)'}")
 
 def main():
-    print("=== SABLE WORKSTATION AUDIT v0.1 ===")
+    print("=== SABLE WORKSTATION AUDIT v0.2 ===")
     print("Kernel:", os.uname().release)
     print("Host:", os.uname().nodename)
     print("Presence and hashes only; no functionality certification.")
@@ -119,7 +123,10 @@ def main():
     for label, pattern in (("hwmon", "class/hwmon/hwmon*"), ("battery", "class/power_supply/BAT*"),
                            ("optical drive", "class/block/sr*"), ("DRM card", "class/drm/card[0-9]*"),
                            ("wireless interface", "class/net/wl*")):
-        print(f"{label}: {len(list(Path('/sys').glob(pattern)))}")
+        candidates = list(Path("/sys").glob(pattern))
+        if label == "DRM card":
+            candidates = [p for p in candidates if re.fullmatch(r"card[0-9]+", p.name)]
+        print(f"{label}: {len(candidates)}")
     print("\n=== REVIEW ONLY: LOCAL SCRIPT NAMES ===")
     for folder in (HOME / ".local/bin", Path("/usr/local/bin"), Path("/usr/local/sbin")):
         try:
