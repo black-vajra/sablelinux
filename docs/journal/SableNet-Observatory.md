@@ -6,6 +6,40 @@ Status: Project charter and initial objectives; no implementation or production 
 Parent project: SableLinux BLFS, development branch.  
 Related research: [Network Privacy Engineering](2026-12-21-network-privacy-engineering.md).
 
+## Priority objective — SNO-PROFILE-001: Network-aware security profiles
+
+**Recorded:** 2026-12-21  
+**Priority:** First implementation objective for 2026-12-22, before migrating other workloads to the EliteBook (`vulfen`).  
+**Status:** Planned; no deployment or security assurance yet.
+
+Security should be proportionate to the threat, not merely maximal for its own sake. Establish three explicitly selectable, verifiable operating profiles without making legitimate network access unnecessarily difficult.
+
+| Profile | Intended environment |
+|---|---|
+| **Home** | Split-tunnel WireGuard; ordinary Internet traffic uses the local gateway. |
+| **Public Protected** | Full-tunnel WireGuard where permitted; verify IPv4/IPv6 routing, DNS handling, and fail-closed behavior if the tunnel drops. |
+| **Public Restricted** | VPN unavailable or prohibited; hardened local firewall and encrypted application traffic. |
+
+Public Restricted requirements:
+
+- Block unsolicited inbound connections while retaining essential network functionality and established connections.
+- Disable or restrict unnecessary network-facing services and local discovery on untrusted networks.
+- Prefer encrypted DNS where supported and permitted; verify resolution and captive portal compatibility.
+- Clearly notify the operator that VPN protection is unavailable; never imply that this profile provides a VPN-equivalent guarantee.
+- Treat the library's reported VPN restrictions as a constraint to respect, not bypass. Its third-party connection provider and possible client-isolation safeguards may reduce local exposure, but actual isolation remains unverified. Review provider documentation or conduct only explicitly authorized, controlled tests using our own devices.
+
+### 2026-12-22 implementation sequence
+
+1. Inventory the EliteBook's running network configuration, WireGuard setup, firewall capabilities, listeners, DNS, captive portal behavior and existing desktop indicators.
+2. Preserve the working configuration and establish a recovery path before any changes. Review required packages and scripts through the canonical Z890 repository; use the EliteBook as the first validation target.
+3. Establish and test Home mode without disrupting existing VPN SSH connectivity.
+4. Review Linode forwarding, firewall, NAT, DNS and bandwidth implications before enabling Public Protected. Test tunnel routing and safe failure behavior on an authorized network.
+5. Establish Public Restricted mode with reviewed, reversible host controls and a captive portal-compatible connection procedure. Profile selection must be deliberate; no silent fallback from a protected profile to an unprotected one.
+6. Provide an understandable Waybar status and profile selection mechanism if feasible, independent of AI. Verify profile transitions, reboot persistence, DNS/IPv6 behavior, permitted connectivity, firewall enforcement, notifications and rollback.
+7. Record sanitized acceptance evidence and import validated scripts, tests and documentation into the canonical SableLinux development pipeline before considering this a release capability.
+
+**Scope:** This priority precedes the broader passive observatory roadmap. Preserve the verified split-tunnel configuration of the Z890 and Pavilion. Their public IPv4 routing and private VPN routing were checked on 2026-12-21; no corresponding EliteBook or library client-isolation validation has yet been performed. No automatic enforcement, production server alteration or security claim is authorized solely by this planning entry.
+
 ## 2026-12-21 — Project inception
 
 ### Mission
