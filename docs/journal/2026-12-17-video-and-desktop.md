@@ -87,3 +87,27 @@ These are recovered command-line settings, not full clean-build recipes. Source 
 ### WS-SYNC-002 · Pavilion controller deployment
 
 The canonical repository profile controller was installed on the Pavilion after Python syntax validation and backup. Both source and destination SHA256 matched `2b6b08809cee221f6937bcc4d87a1a4447cf1351ac028cbf95f6220a12715767`. Interactive launch/hide/restore/focus and cross-workspace tests remain pending. Existing Pavilion HDMI-A-1 wake shortcut, terminal theme and upper Waybar preserved. Ardour explicitly excluded from this secondary workstation.
+
+
+## 2026-12-22 · Pavilion native Celluloid build and pkg-config defect resolution
+
+WS-SYNC-008I–L: operator supplied completed target logs for libxslt 1.1.43, itstool 2.0.7 (Python syntax warnings, version command succeeded), AppStream 1.0.6, libsass 3.6.6 and sassc 3.6.2 (version strings report na as on canonical), iso-codes 4.18.0, libadwaita 1.7.6, and shared mpv 0.39.0 (libmpv 2.3.0). Source archives were checked against recovered canonical SHA256 values. Builds used recovered options, new work directories and no network Meson wraps. Shared libmpv staged inventory contained only library, headers and pkg-config metadata; post-install standalone mpv SHA256 remained unchanged, and libmpv linkage resolved. Celluloid source hash checked against the canonical cache; Debian patch 01_use-appstreamcli.patch applied. Initial configuration passed all dependency checks (including epoxy 1.5.11 observed at this checkpoint) but preflight found the same standalone -I immediately before -I/usr/include/libdrm previously seen on Z890.
+
+### Root cause of malformed compiler flag on Pavilion
+
+A recursive pkg-config dependency audit of 60 packages identified jack.pc at /usr/lib/pkgconfig/jack.pc as the originating malformed metadata, propagated through libmpv to Celluloid. Observed original fields: exec_prefix empty, libdir=/lib, includedir=/include, Libs: -L -ljack, Cflags: -I. The mpv.pc itself was correctly formed. Target headers and /usr/lib/libjack.so were verified before a narrowly scoped metadata repair. A candidate was tested with isolated PKG_CONFIG_PATH, compilation/linkage and a program calling jack_get_version_string(), which reported 3.0.0.0 (using PipeWire 1.2.7). The retained pkg-config Version: 1.9.21 is the original metadata value, not verified standalone JACK runtime provenance.
+
+Corrected fields:
+
+```pkgconfig
+prefix=/usr
+exec_prefix=${prefix}
+libdir=${exec_prefix}/lib
+includedir=${prefix}/include
+Libs: -L${libdir} -ljack
+Cflags: -I${includedir}
+```
+
+Original metadata backed up before installation; no JACK library, audio service or other package changed in the repair. Resolved libmpv flags no longer contained a standalone -I. Regenerated Celluloid Meson build in a separate build-fixed directory; compiler command regression check PASS, 100/100 build steps linked, installation and post-install schema/icon/desktop cache updates succeeded without editing generated build files. Celluloid 0.29 version, both GSettings schemas and all runtime dependencies verified. Pavilion executable SHA256 `715e3e8a9821daf1b56a4ede62c9ec606023310448d9135ea51bf02826c75836` exactly matches the December 21 canonical executable. This demonstrates identical output for this executable in these two builds, not full package/ISO reproducibility.
+
+The previous canonical workaround is superseded as a recommended method by this verified dependency-metadata repair; inspect the canonical jack.pc and actual provider before applying a corresponding change there. Root cause of how the original malformed file was generated remains open. Reconcile JACK/PipeWire compatibility provider package provenance and version, correct canonical generation recipe, package/test the metadata regression, and exercise real playback and desktop integration before release qualification. No canonical host modification or desktop acceptance is claimed by this secondary-host build checkpoint.
