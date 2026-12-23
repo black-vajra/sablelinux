@@ -102,3 +102,96 @@ See docs/objectives/thermal-monitoring.md.
 
 No local inference engine or model weights are required
 on the secondary workstations.
+
+## Native controls, multimedia and recovery checkpoint
+
+### Desktop synchronization
+
+Z890 and Pavilion received the native thermal monitor,
+CPU monitor, memory monitor and graphical volume control.
+
+The existing Sway and Waybar desktop architecture was retained.
+
+The Pavilion's native Chattie client successfully accessed
+the Z890 inference engine through authenticated SSH
+port forwarding. No local model or inference runtime was
+installed on the Pavilion.
+
+### Multimedia engineering
+
+The standalone MPV 0.39.0 build lacked Lua support and
+therefore lacked the graphical on-screen controller.
+
+LuaJIT 2.1 was built in an isolated development prefix.
+The upstream commit and MPV Meson options were preserved.
+
+The Z890 exhibited the same malformed JACK pkg-config
+metadata previously discovered on the Pavilion.
+
+The original metadata was backed up, corrected, and tested
+by compiling and executing a JACK linkage probe.
+
+MPV was successfully rebuilt with Lua and OSC support.
+Video playback, GPU rendering and PipeWire audio were
+demonstrated. Production MPV and libmpv remained unchanged.
+
+### Sable Media Player
+
+A native GTK3 application embedding libmpv video rendering
+was developed and installed.
+
+The initial separate-process launcher was superseded by
+a single-window architecture with integrated file selection,
+playback controls, volume, seeking, fullscreen and closure.
+
+Terminal-state regression testing passed on the Z890.
+
+Canonical source was transferred to the Pavilion, verified,
+compiled natively and installed successfully.
+
+The Pavilion build exposed pkg-config discovery problems:
+Rubber Band and Vulkan metadata existed under
+/usr/lib64/pkgconfig but were not discovered through the
+effective search path.
+
+The application compiled successfully using the public
+libmpv interface and the verified shared library.
+
+No production libmpv or graphics libraries were replaced.
+
+Pavilion graphical acceptance remains a separate
+operator validation following installation.
+
+### Recovery engineering
+
+The Pavilion was booted from Sable-Live and remotely
+administered over authenticated LAN SSH.
+
+Its installed EFI, boot and root partitions were backed up
+to the separate encrypted research storage on the Z890.
+
+Partclone was used for ext4 filesystems; EFI was imaged raw.
+Partition layout, disk metadata and recovery information
+were preserved.
+
+The storage-data partition and live USB were excluded.
+
+The operator confirmed successful backup completion and
+subsequent Pavilion SSD boot.
+
+The live image contains Partclone and sfdisk under /usr/sbin,
+but administrative PATH discovery requires improvement.
+
+### Kdenlive evaluation
+
+Kdenlive 26.08.3 AppImage was downloaded on the Z890.
+
+Execution remains blocked by missing FUSE support and
+the libOpenGL.so.0 compatibility interface.
+
+The production Mesa and ROCm graphics stack was not modified.
+
+### Next workstation
+
+Proceed with ASUS hardware inventory and desktop migration
+after synchronizing this engineering checkpoint.

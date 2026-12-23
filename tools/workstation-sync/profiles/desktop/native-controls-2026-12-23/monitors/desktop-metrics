@@ -1,0 +1,138 @@
+#!/usr/bin/env python3
+
+import os
+import sys
+import time
+from pathlib import Path
+
+
+def row(group, label, value, fraction=None):
+    fields = (
+        group, label, str(value),
+        "-" if fraction is None else str(
+            max(0, min(fraction, 1))
+        )
+    )
+    print("\t".join(fields))
+
+
+def cpu_sample():
+    result = {}
+
+    for line in Path("/proc/stat").read_text().splitlines():
+        fields = line.split()
+
+        if not fields or not fields[0].startswith("cpu"):
+            continue
+
+        values = list(map(int, fields[1:9]))
+
+        result[fields[0]] = (
+            sum(values),
+            values[3] + values[4]
+        )
+
+    return result
+
+
+def cpu():
+    previous = cpu_sample()
+    time.sleep(0.15)
+    current = cpu_sample()
+
+    def utilization(key):
+        total = current[key][0] - previous[key][0]
+        idle = current[key][1] - previous[key][1]
+
+        return max(0, min(
+            (total - idle) / total if total > 0 else 0,
+            1
+        ))
+
+    value = utilization("cpu")
+
+    row("Processor", "Total utilization",
+        f"{value * 100:.1f}%", value)
+
+    cores = sorted(
+        (key for key in current
+         if key != "cpu" and key in previous),
+        key=lambda key: int(key[3:])
+    )
+
+    row("Processor", "Logical CPUs", len(cores))
+
+    for key in cores:
+        value = utilization(key)
+        row("Logical CPU utilization",
+            "CPU " + key[3:],
+            f"{value * 100:.0f}%", value)
+
+    load = os.getloadavg()
+
+    row("System activity", "Load average",
+        " / ".join(f"{value:.2f}" for value in load))
+
+    uptime = int(float(
+        Path("/proc/uptime").read_text().split()[0]
+    ))
+
+    days, remainder = divmod(uptime, 86400)
+    hours, remainder = divmod(remainder, 3600)
+    minutes = remainder // 60
+
+    row("System activity", "Uptime",
+        f"{days}d {hours}h {minutes}m")
+
+
+def memory():
+    values = {}
+
+    for line in Path("/proc/meminfo").read_text().splitlines():
+        key, value = line.split(":", 1)
+        values[key] = int(value.split()[0])
+
+    def gib(value):
+        return f"{value / 1048576:.2f} GiB"
+
+    total = values["MemTotal"]
+    available = values["MemAvailable"]
+    used = total - available
+    fraction = used / total
+
+    row("System memory", "Utilization",
+        f"{fraction * 100:.1f}%", fraction)
+
+    row("System memory", "Total", gib(total))
+    row("System memory", "Used", gib(used))
+    row("System memory", "Available", gib(available))
+
+    row("Memory breakdown", "Free",
+        gib(values["MemFree"]))
+    row("Memory breakdown", "Cached",
+        gib(values.get("Cached", 0)))
+    row("Memory breakdown", "Buffers",
+        gib(values.get("Buffers", 0)))
+    row("Memory breakdown", "Reclaimable slab",
+        gib(values.get("SReclaimable", 0)))
+
+    swap = values.get("SwapTotal", 0)
+
+    if swap:
+        swap_used = swap - values.get("SwapFree", 0)
+
+        row("Swap", "Used",
+            gib(swap_used), swap_used / swap)
+        row("Swap", "Total", gib(swap))
+    else:
+        row("Swap", "Status", "Not configured")
+
+
+mode = sys.argv[1]
+
+if mode == "cpu":
+    cpu()
+elif mode == "memory":
+    memory()
+else:
+    sys.exit("Unsupported mode")

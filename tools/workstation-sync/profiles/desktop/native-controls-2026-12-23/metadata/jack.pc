@@ -1,0 +1,10 @@
+prefix=/usr
+exec_prefix=${prefix}
+libdir=${exec_prefix}/lib
+includedir=${prefix}/include
+
+Name: jack
+Description: JACK Audio Connection Kit
+Version: 1.9.21
+Libs: -L${libdir} -ljack
+Cflags: -I${includedir}

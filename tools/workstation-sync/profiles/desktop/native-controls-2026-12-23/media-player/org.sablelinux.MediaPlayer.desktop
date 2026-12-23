@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Sable Media Player
+Comment=Native libmpv media player
+Exec=/home/sable/.local/libexec/sable-player/sable-player
+Icon=/home/sable/.local/libexec/sable-app-menu/icons/mpv.png
+Terminal=false
+Categories=AudioVideo;Player;

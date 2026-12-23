@@ -1,0 +1,73 @@
+#!/bin/bash
+set -euo pipefail
+umask 077
+
+base="$HOME/.local/libexec/chattie"
+runtime="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"
+state="$HOME/.local/state/chattie"
+
+mkdir -p "$state"
+chmod 700 "$state"
+
+exec 9>"$runtime/chattie-remote.lock"
+flock -n 9 || exit 0
+
+private=$(mktemp -d "$runtime/chattie-tunnel.XXXXXX")
+socket="$private/control"
+
+cleanup() {
+    if [[ -S "$socket" ]]; then
+        ssh -n -S "$socket" -O exit sable-z890 \
+            >/dev/null 2>&1 || true
+    fi
+
+    rm -f "$socket"
+    rmdir "$private" 2>/dev/null || true
+}
+
+trap cleanup EXIT
+trap 'exit 130' INT
+trap 'exit 143' TERM
+
+if [[ "${1:-}" != "--check" ]]; then
+    exec >>"$state/remote-launch.log" 2>&1
+fi
+
+echo "=== CHATTIE REMOTE SESSION ==="
+date
+
+ssh -fNT \
+    -M -S "$socket" \
+    -o ControlPersist=no \
+    -o BatchMode=yes \
+    -o StrictHostKeyChecking=yes \
+    -o ExitOnForwardFailure=yes \
+    -o ConnectTimeout=5 \
+    -o ServerAliveInterval=30 \
+    -o ServerAliveCountMax=3 \
+    -L 127.0.0.1:8091:127.0.0.1:8091 \
+    sable-z890 9>&-
+
+python3 -c '
+import json
+import urllib.request
+
+opener = urllib.request.build_opener(
+    urllib.request.ProxyHandler({})
+)
+
+with opener.open(
+    "http://127.0.0.1:8091/health", timeout=10
+) as response:
+    result = json.load(response)
+
+assert result.get("status") == "ok", result
+print("PASS: Z890 inference engine reachable.")
+'
+
+if [[ "${1:-}" == "--check" ]]; then
+    echo "PASS: Automatic tunnel launcher verified."
+    exit 0
+fi
+
+"$base/chattie"

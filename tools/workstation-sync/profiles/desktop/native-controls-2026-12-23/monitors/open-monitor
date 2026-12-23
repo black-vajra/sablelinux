@@ -1,0 +1,15 @@
+#!/bin/bash
+set -euo pipefail
+
+base="$HOME/.local/libexec/sable-monitors"
+runtime="${XDG_RUNTIME_DIR:?Runtime directory unavailable}"
+
+case "${1:-}" in
+    cpu|memory|audio)
+        exec flock -n "$runtime/sable-monitor-popup.lock" \
+            "$base/sable-monitors" "$1"
+        ;;
+    *)
+        exit 1
+        ;;
+esac

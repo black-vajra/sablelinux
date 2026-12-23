@@ -1,0 +1,205 @@
+#!/usr/bin/env python3
+
+import json
+import re
+import sys
+from pathlib import Path
+
+ROOT = Path("/sys/class/hwmon")
+
+
+def read(path):
+    try:
+        return path.read_text().strip()
+    except OSError:
+        return None
+
+
+def number(path):
+    try:
+        return int(read(path))
+    except (TypeError, ValueError):
+        return None
+
+
+def clean(value):
+    return re.sub(r"[\t\r\n]+", " ", str(value))
+
+
+def group_name(chip):
+    if chip == "coretemp":
+        return "Intel CPU"
+    if chip == "k10temp":
+        return "AMD CPU"
+    if chip == "amdgpu":
+        return "AMD Radeon Graphics"
+    if chip == "acpitz":
+        return "ACPI Thermal Zones"
+    if chip.startswith("mt"):
+        return "Wireless Adapter"
+    if chip == "nvme":
+        return "NVMe Storage"
+    if chip.startswith(("it87", "it86", "nct")):
+        return "Motherboard — " + chip
+    return chip
+
+
+rows = []
+temperatures = []
+cpu_detected = False
+board_detected = False
+fan_detected = False
+counts = {}
+
+for hw in sorted(ROOT.glob("hwmon*")):
+    chip = read(hw / "name")
+    if not chip:
+        continue
+
+    group = group_name(chip)
+    counts[group] = counts.get(group, 0) + 1
+
+    if counts[group] > 1:
+        group += f" ({counts[group]})"
+
+    if chip in ("coretemp", "k10temp"):
+        cpu_detected = True
+
+    if chip.startswith(("it87", "it86", "nct")):
+        board_detected = True
+
+    for path in sorted(hw.glob("temp*_input")):
+        value = number(path)
+        if value is None:
+            continue
+
+        stem = path.name.removesuffix("_input")
+        label = read(hw / f"{stem}_label")
+
+        if not label:
+            label = "Temperature " + stem[4:]
+
+        celsius = value / 1000
+
+        rows.append((
+            group,
+            label,
+            f"{celsius:.1f} °C",
+            "-"
+        ))
+
+        temperatures.append((chip, celsius))
+
+    for path in sorted(hw.glob("fan*_input")):
+        value = number(path)
+        if value is None or value < 0:
+            continue
+
+        fan_detected = True
+        stem = path.name.removesuffix("_input")
+        label = read(hw / f"{stem}_label") or (
+            "Fan " + stem[3:]
+        )
+
+        maximum = number(hw / f"{stem}_max")
+
+        fraction = (
+            str(min(value / maximum, 1))
+            if maximum and maximum > 0 else "-"
+        )
+
+        rows.append((
+            group,
+            label,
+            f"{value} RPM",
+            fraction
+        ))
+
+    power_stems = set()
+
+    for path in sorted(hw.glob("power*")):
+        match = re.fullmatch(
+            r"(power\d+)_(average|input)", path.name
+        )
+
+        if match:
+            power_stems.add(match.group(1))
+
+    for stem in sorted(power_stems):
+        value = number(hw / f"{stem}_average")
+
+        if value is None:
+            value = number(hw / f"{stem}_input")
+
+        if value is None:
+            continue
+
+        cap = number(hw / f"{stem}_cap")
+        watts = value / 1000000
+
+        label = read(hw / f"{stem}_label") or "Power"
+
+        display = f"{watts:.1f} W"
+
+        fraction = "-"
+
+        if cap and cap > 0:
+            display += f" / {cap / 1000000:.0f} W"
+            fraction = str(max(0, min(value / cap, 1)))
+
+        rows.append((group, label, display, fraction))
+
+missing = []
+
+if not cpu_detected:
+    missing.append("CPU core telemetry")
+
+if not board_detected:
+    missing.append("Motherboard monitor not detected")
+
+if not fan_detected:
+    missing.append("Fan speed telemetry")
+
+for item in missing:
+    rows.append(("Telemetry Availability", item, "Unavailable", "-"))
+
+if "--rows" in sys.argv:
+    for row in rows:
+        print("\t".join(clean(value) for value in row))
+else:
+    preferred = {}
+
+    for chip, temp in temperatures:
+        if chip in ("coretemp", "k10temp"):
+            key = "CPU"
+        elif chip == "amdgpu":
+            key = "GPU"
+        else:
+            continue
+
+        preferred[key] = max(preferred.get(key, temp), temp)
+
+    values = list(preferred.values())
+
+    if not values and temperatures:
+        values = [max(temp for _, temp in temperatures)]
+
+    if preferred:
+        text = " / ".join(
+            f"{key} {value:.0f}°C"
+            for key, value in preferred.items()
+        )
+    elif temperatures:
+        chip, value = max(
+            temperatures, key=lambda item: item[1]
+        )
+        source = "ACPI" if chip == "acpitz" else chip
+        text = f"{source} {value:.0f}°C"
+    else:
+        text = "—"
+
+    print(json.dumps({
+        "text": text or "—",
+        "tooltip": "Thermal Monitor — click for live readings",
+        "class": "available" if values else "unavailable"
+    }))

@@ -1,0 +1,16 @@
+#!/bin/bash
+set -euo pipefail
+
+base="$HOME/.local/libexec/sable-thermal"
+
+if [[ "${1:-}" == "--menu" ]]; then
+
+    runtime="${XDG_RUNTIME_DIR:?Unavailable runtime directory}"
+
+    exec flock -n \
+        "$runtime/sable-sensors-menu.lock" \
+        "$base/sable-thermal-popup"
+
+fi
+
+exec "$base/thermal-sensors"

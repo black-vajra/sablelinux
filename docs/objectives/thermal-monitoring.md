@@ -112,3 +112,14 @@ policies require separate engineering validation.
 
 Thermal development is deferred until workstation
 synchronization has been completed.
+
+## Implementation checkpoint — December 23, 2026
+
+The native graphical thermal monitor has been deployed on
+Z890 and Pavilion.
+
+The interface independently discovers available hardware
+telemetry and explicitly reports unavailable measurements.
+
+Graphical presentation is complete for the current prototype.
+Kernel sensor-driver coverage remains an outstanding objective.

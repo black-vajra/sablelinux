@@ -1,0 +1,32 @@
+{
+    "cpu": {
+        "format": "\uf2db  {usage}%",
+        "interval": 2,
+        "on-click": "/home/sable/.local/libexec/sable-monitors/open-monitor cpu",
+        "tooltip": true,
+        "tooltip-format": "CPU Monitor \u2014 click for live readings"
+    },
+    "memory": {
+        "format": "\uf538  {}%",
+        "interval": 5,
+        "on-click": "/home/sable/.local/libexec/sable-monitors/open-monitor memory",
+        "tooltip": true,
+        "tooltip-format": "Memory Monitor \u2014 click for live readings"
+    },
+    "pulseaudio": {
+        "format": "\uf028  {volume}%",
+        "format-muted": "\uf026  muted",
+        "on-click": "/home/sable/.local/libexec/sable-monitors/open-monitor audio",
+        "on-click-right": "pactl set-sink-mute @DEFAULT_SINK@ toggle",
+        "tooltip": true,
+        "tooltip-format": "Audio Control \u2014 click to adjust volume"
+    },
+    "custom/temperature": {
+        "format": "\uf2c9 {}",
+        "exec": "$HOME/.local/bin/sable-sensors",
+        "return-type": "json",
+        "interval": 2,
+        "tooltip": true,
+        "on-click": "$HOME/.local/bin/sable-sensors --menu"
+    }
+}
