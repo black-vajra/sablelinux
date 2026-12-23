@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Chattie
+Comment=SableLinux Local AI
+Exec=/home/sable/.local/libexec/chattie/chattie
+Icon=/home/sable/.local/libexec/chattie/chattie.png
+Terminal=false
+Categories=Utility;Development;
+StartupNotify=true

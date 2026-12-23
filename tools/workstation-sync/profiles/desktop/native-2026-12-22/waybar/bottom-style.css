@@ -1,0 +1,120 @@
+
+* {
+    font-family: "DejaVu Sans Mono";
+    font-size: 10px;
+    min-height: 0;
+}
+
+window#waybar {
+    background: #08080b;
+    color: #dddddd;
+    border-top: 1px solid #8060bd;
+}
+
+#custom-applications {
+    background-color: #101015;
+    background-image: url("file:///home/sable/.local/libexec/sable-app-menu/icons/apps.png");
+    background-repeat: no-repeat;
+    background-position: 6px center;
+    background-size: 18px 18px;
+    border: 1px solid #555555;
+    border-radius: 5px;
+    margin: 2px 5px;
+    padding: 1px 9px 1px 30px;
+    color: #dddddd;
+}
+
+#custom-applications:hover {
+    background-color: #292238;
+}
+
+#custom-applications.recording {
+    color: #ff8888;
+    background-color: #54272c;
+    font-weight: bold;
+}
+
+#custom-applications.setup {
+    color: #f5c778;
+}
+
+
+/* SABLE LAYOUT MENU */
+
+#custom-layout {
+    background-color: #101015;
+    color: #b29aee;
+    border: 1px solid #555555;
+    border-radius: 5px;
+    margin: 2px 5px;
+    padding: 1px 9px;
+    font-size: 10px;
+}
+
+#custom-layout:hover {
+    background-color: #292238;
+    border-color: #a17bd8;
+}
+
+
+/* SABLE DYNAMIC TASKBAR */
+
+#custom-taskbar-1,
+#custom-taskbar-2,
+#custom-taskbar-3,
+#custom-taskbar-4,
+#custom-taskbar-5,
+#custom-taskbar-6,
+#custom-taskbar-7,
+#custom-taskbar-8,
+#custom-taskbar-9 {
+    background-color: #101015;
+    color: #dddddd;
+    border: 1px solid #555555;
+    border-radius: 5px;
+    margin: 2px 1px;
+    padding: 1px 8px;
+    font-size: 10px;
+}
+
+#custom-taskbar-1.focused,
+#custom-taskbar-2.focused,
+#custom-taskbar-3.focused,
+#custom-taskbar-4.focused,
+#custom-taskbar-5.focused,
+#custom-taskbar-6.focused,
+#custom-taskbar-7.focused,
+#custom-taskbar-8.focused,
+#custom-taskbar-9.focused {
+    background-color: #352249;
+    color: #f0e5ff;
+    border-color: #9972e3;
+}
+
+#custom-taskbar-1.hidden,
+#custom-taskbar-2.hidden,
+#custom-taskbar-3.hidden,
+#custom-taskbar-4.hidden,
+#custom-taskbar-5.hidden,
+#custom-taskbar-6.hidden,
+#custom-taskbar-7.hidden,
+#custom-taskbar-8.hidden,
+#custom-taskbar-9.hidden {
+    background-color: #08080b;
+    color: #737373;
+    border-color: #383838;
+}
+
+#custom-taskbar-1:hover,
+#custom-taskbar-2:hover,
+#custom-taskbar-3:hover,
+#custom-taskbar-4:hover,
+#custom-taskbar-5:hover,
+#custom-taskbar-6:hover,
+#custom-taskbar-7:hover,
+#custom-taskbar-8:hover,
+#custom-taskbar-9:hover {
+    background-color: #292238;
+    color: #ffffff;
+    border-color: #a17bd8;
+}

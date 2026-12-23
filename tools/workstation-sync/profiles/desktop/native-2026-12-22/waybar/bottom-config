@@ -1,0 +1,175 @@
+{
+    "id": "sable-bottom",
+    "layer": "top",
+    "position": "bottom",
+    "height": 26,
+    "spacing": 4,
+    "modules-left": [
+        "custom/layout"
+    ],
+    "custom/firefox": {
+        "exec": "/home/sable/.local/bin/sable-window-control firefox status",
+        "interval": 1,
+        "return-type": "json",
+        "format": "{}",
+        "tooltip": true,
+        "on-click": "/home/sable/.local/bin/sable-window-control firefox toggle",
+        "on-click-right": "/home/sable/.local/bin/sable-window-control firefox focus"
+    },
+    "custom/foot": {
+        "exec": "/home/sable/.local/bin/sable-window-control foot status",
+        "interval": 1,
+        "return-type": "json",
+        "format": "{}",
+        "tooltip": true,
+        "on-click": "/home/sable/.local/bin/sable-window-control foot toggle",
+        "on-click-right": "/home/sable/.local/bin/sable-window-control foot focus"
+    },
+    "mode": "dock",
+    "exclusive": true,
+    "custom/video": {
+        "exec": "/home/sable/.local/bin/sable-window-control io.github.celluloid_player.Celluloid status",
+        "interval": 1,
+        "return-type": "json",
+        "format": "{}",
+        "tooltip": true,
+        "on-click": "/home/sable/.local/bin/sable-window-control io.github.celluloid_player.Celluloid toggle",
+        "on-click-right": "/home/sable/.local/bin/sable-window-control io.github.celluloid_player.Celluloid focus"
+    },
+    "custom/ardour": {
+        "exec": "/home/sable/.local/bin/sable-ardour-control ardour status",
+        "interval": 1,
+        "return-type": "json",
+        "format": "{}",
+        "tooltip": true,
+        "on-click": "/home/sable/.local/bin/sable-ardour-control ardour toggle",
+        "on-click-right": "/home/sable/.local/bin/sable-ardour-control ardour focus"
+    },
+    "custom/screencap": {
+        "exec": "/home/sable/.local/bin/sable-screencap-control status",
+        "return-type": "json",
+        "interval": 1,
+        "format": "{}",
+        "on-click": "/home/sable/.local/bin/sable-screencap-control toggle",
+        "tooltip": true
+    },
+    "modules-center": [
+        "custom/taskbar-1",
+        "custom/taskbar-2",
+        "custom/taskbar-3",
+        "custom/taskbar-4",
+        "custom/taskbar-5",
+        "custom/taskbar-6",
+        "custom/taskbar-7",
+        "custom/taskbar-8",
+        "custom/taskbar-9"
+    ],
+    "modules-right": [
+        "custom/applications"
+    ],
+    "custom/applications": {
+        "exec": "/home/sable/.local/libexec/sable-app-menu/sable-app-menu-status",
+        "return-type": "json",
+        "interval": 1,
+        "format": "{}",
+        "tooltip": true,
+        "on-click": "/home/sable/.local/libexec/sable-app-menu/open-menu"
+    },
+    "custom/layout": {
+        "exec": "printf 'Layout\\n'",
+        "interval": 3600,
+        "format": "\u25a6  {}",
+        "tooltip": false,
+        "on-click": "/home/sable/.local/libexec/sable-layout-menu/open-layout"
+    },
+    "custom/taskbar-1": {
+        "exec": "/home/sable/.local/libexec/sable-taskbar/taskbar watch 0",
+        "return-type": "json",
+        "format": "{}",
+        "hide-empty-text": true,
+        "restart-interval": 3,
+        "exec-on-event": false,
+        "tooltip": true,
+        "on-click": "/home/sable/.local/libexec/sable-taskbar/taskbar click 0"
+    },
+    "custom/taskbar-2": {
+        "exec": "/home/sable/.local/libexec/sable-taskbar/taskbar watch 1",
+        "return-type": "json",
+        "format": "{}",
+        "hide-empty-text": true,
+        "restart-interval": 3,
+        "exec-on-event": false,
+        "tooltip": true,
+        "on-click": "/home/sable/.local/libexec/sable-taskbar/taskbar click 1"
+    },
+    "custom/taskbar-3": {
+        "exec": "/home/sable/.local/libexec/sable-taskbar/taskbar watch 2",
+        "return-type": "json",
+        "format": "{}",
+        "hide-empty-text": true,
+        "restart-interval": 3,
+        "exec-on-event": false,
+        "tooltip": true,
+        "on-click": "/home/sable/.local/libexec/sable-taskbar/taskbar click 2"
+    },
+    "custom/taskbar-4": {
+        "exec": "/home/sable/.local/libexec/sable-taskbar/taskbar watch 3",
+        "return-type": "json",
+        "format": "{}",
+        "hide-empty-text": true,
+        "restart-interval": 3,
+        "exec-on-event": false,
+        "tooltip": true,
+        "on-click": "/home/sable/.local/libexec/sable-taskbar/taskbar click 3"
+    },
+    "custom/taskbar-5": {
+        "exec": "/home/sable/.local/libexec/sable-taskbar/taskbar watch 4",
+        "return-type": "json",
+        "format": "{}",
+        "hide-empty-text": true,
+        "restart-interval": 3,
+        "exec-on-event": false,
+        "tooltip": true,
+        "on-click": "/home/sable/.local/libexec/sable-taskbar/taskbar click 4"
+    },
+    "custom/taskbar-6": {
+        "exec": "/home/sable/.local/libexec/sable-taskbar/taskbar watch 5",
+        "return-type": "json",
+        "format": "{}",
+        "hide-empty-text": true,
+        "restart-interval": 3,
+        "exec-on-event": false,
+        "tooltip": true,
+        "on-click": "/home/sable/.local/libexec/sable-taskbar/taskbar click 5"
+    },
+    "custom/taskbar-7": {
+        "exec": "/home/sable/.local/libexec/sable-taskbar/taskbar watch 6",
+        "return-type": "json",
+        "format": "{}",
+        "hide-empty-text": true,
+        "restart-interval": 3,
+        "exec-on-event": false,
+        "tooltip": true,
+        "on-click": "/home/sable/.local/libexec/sable-taskbar/taskbar click 6"
+    },
+    "custom/taskbar-8": {
+        "exec": "/home/sable/.local/libexec/sable-taskbar/taskbar watch 7",
+        "return-type": "json",
+        "format": "{}",
+        "hide-empty-text": true,
+        "restart-interval": 3,
+        "exec-on-event": false,
+        "tooltip": true,
+        "on-click": "/home/sable/.local/libexec/sable-taskbar/taskbar click 7"
+    },
+    "custom/taskbar-9": {
+        "exec": "/home/sable/.local/libexec/sable-taskbar/taskbar watch 8",
+        "return-type": "json",
+        "format": "{}",
+        "hide-empty-text": true,
+        "restart-interval": 3,
+        "exec-on-event": false,
+        "tooltip": true,
+        "on-click": "/home/sable/.local/libexec/sable-taskbar/taskbar click 8"
+    }
+}

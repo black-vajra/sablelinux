@@ -1,0 +1,361 @@
+#!/usr/bin/env python3
+
+import html
+import fcntl
+import hashlib
+import time
+import json
+import os
+import socket
+import socketserver
+import struct
+import subprocess
+import sys
+import threading
+from pathlib import Path
+
+BASE = Path(__file__).resolve().parent
+CONTROL = BASE / "sable-taskbar-control"
+
+SOCKET = (
+    Path(os.environ["XDG_RUNTIME_DIR"])
+    / ("sable-taskbar-" + hashlib.sha256(os.environ["SWAYSOCK"].encode()).hexdigest()[:16] + ".sock")
+)
+
+LIMIT = 8
+
+condition = threading.Condition()
+revision = 0
+workspace = None
+slots = [None] * LIMIT
+overflow = []
+
+
+def refresh():
+    global revision, workspace, slots, overflow
+
+    data = json.loads(subprocess.check_output(
+        [str(CONTROL), "list"],
+        text=True,
+        timeout=10
+    ))
+
+    available = {
+        w["id"]: w for w in data["windows"]
+    }
+
+    with condition:
+        if workspace != data["workspace"]:
+            slots = [None] * LIMIT
+
+        workspace = data["workspace"]
+
+        # Keep existing windows in their existing slots.
+        slots = [
+            available.pop(w["id"], None) if w else None
+            for w in slots
+        ]
+
+        remaining = sorted(
+            available.values(),
+            key=lambda w: w["id"]
+        )
+
+        for i in range(LIMIT):
+            if slots[i] is None and remaining:
+                slots[i] = remaining.pop(0)
+
+        overflow = remaining
+
+        revision += 1
+        condition.notify_all()
+
+
+def render(index):
+    if index == LIMIT:
+        return {
+            "text": f"+{len(overflow)}" if overflow else "",
+            "class": "overflow",
+            "tooltip": "Additional windows"
+        }
+
+    window = slots[index]
+
+    if window is None:
+        return {"text": "", "tooltip": ""}
+
+    label = window["label"]
+
+    duplicates = [
+        w for w in slots + overflow
+        if w and w["label"] == label
+    ]
+
+    if len(duplicates) > 1:
+        ids = sorted(w["id"] for w in duplicates)
+        label += f" {ids.index(window['id']) + 1}"
+
+    if len(label) > 18:
+        label = label[:17] + "…"
+
+    return {
+        "text": html.escape(label),
+        "class": window["class"],
+        "tooltip": html.escape(
+            window["title"] + "\n"
+            + "State: " + window["class"]
+        )
+    }
+
+
+class Handler(socketserver.StreamRequestHandler):
+
+    def handle(self):
+        request = self.rfile.readline().decode().split()
+
+        if request == ["get"]:
+            with condition:
+                payload = {
+                    "workspace": workspace,
+                    "slots": slots,
+                    "overflow": overflow,
+                }
+
+                self.wfile.write(
+                    (json.dumps(payload) + "\n").encode()
+                )
+            return
+
+        if len(request) != 2 or request[0] != "watch":
+            return
+
+        index = int(request[1])
+
+        if not 0 <= index <= LIMIT:
+            return
+
+        previous_revision = -1
+        previous_output = None
+
+        try:
+            while True:
+                with condition:
+                    condition.wait_for(
+                        lambda: revision != previous_revision
+                    )
+
+                    previous_revision = revision
+                    output = json.dumps(render(index))
+
+                if output != previous_output:
+                    self.wfile.write((output + "\n").encode())
+                    self.wfile.flush()
+                    previous_output = output
+
+        except (BrokenPipeError, ConnectionResetError):
+            return
+
+
+class Server(socketserver.ThreadingUnixStreamServer):
+    daemon_threads = True
+
+
+def receive_exact(stream, length):
+    data = stream.read(length)
+
+    if len(data) != length:
+        raise EOFError
+
+    return data
+
+
+def daemon():
+    SOCKET.unlink(missing_ok=True)
+
+    with socket.socket(socket.AF_UNIX) as ipc:
+        ipc.connect(os.environ["SWAYSOCK"])
+
+        subscriptions = json.dumps([
+            "window", "workspace", "shutdown"
+        ]).encode()
+
+        ipc.sendall(
+            struct.pack("<6sII", b"i3-ipc", len(subscriptions), 2)
+            + subscriptions
+        )
+
+        stream = ipc.makefile("rb")
+
+        def receive():
+            magic, length, kind = struct.unpack(
+                "<6sII", receive_exact(stream, 14)
+            )
+
+            if magic != b"i3-ipc":
+                raise RuntimeError("Invalid IPC header")
+
+            if length > 64 * 1024 * 1024:
+                raise RuntimeError("Unexpected IPC message size")
+
+            return kind, json.loads(
+                receive_exact(stream, length)
+            )
+
+        kind, response = receive()
+
+        if kind != 2 or not response.get("success"):
+            raise RuntimeError("Sway subscription failed")
+
+        refresh()
+
+        try:
+            with Server(str(SOCKET), Handler) as server:
+                SOCKET.chmod(0o600)
+
+                threading.Thread(
+                    target=server.serve_forever,
+                    daemon=True
+                ).start()
+
+                print("Taskbar event listener ready.", flush=True)
+
+                while True:
+                    kind, _ = receive()
+
+                    if kind == 0x80000006:
+                        break
+
+                    refresh()
+
+        except EOFError:
+            pass
+
+        finally:
+            SOCKET.unlink(missing_ok=True)
+
+
+
+def run_daemon():
+    os.umask(0o077)
+
+    with SOCKET.with_suffix(".daemon.lock").open("a") as lock:
+        try:
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            return
+
+        daemon()
+
+
+def ready():
+    try:
+        with socket.socket(socket.AF_UNIX) as probe:
+            probe.settimeout(0.5)
+            probe.connect(str(SOCKET))
+        return True
+    except OSError:
+        return False
+
+
+def ensure():
+    if ready():
+        return
+
+    with SOCKET.with_suffix(".start.lock").open("a") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+
+        if ready():
+            return
+
+        with SOCKET.with_suffix(".log").open("a") as log:
+            subprocess.Popen(
+                [str(BASE / "taskbar"), "daemon"],
+                stdin=subprocess.DEVNULL,
+                stdout=log,
+                stderr=log,
+                start_new_session=True
+            )
+
+        deadline = time.monotonic() + 8
+
+        while time.monotonic() < deadline:
+            if ready():
+                return
+            time.sleep(0.1)
+
+        raise RuntimeError("Taskbar daemon startup failed")
+
+
+def request(command):
+    ensure()
+    connection = socket.socket(socket.AF_UNIX)
+    connection.connect(str(SOCKET))
+
+    connection.sendall((command + "\n").encode())
+
+    return connection
+
+
+def get():
+    with request("get") as connection:
+        return json.loads(
+            connection.makefile("r").readline()
+        )
+
+
+def watch(index):
+    with request(f"watch {index}") as connection:
+        for line in connection.makefile("r"):
+            print(line.rstrip("\n"), flush=True)
+
+
+def click(index):
+    data = get()
+
+    if index == LIMIT:
+        choices = {
+            f"{w['id']}  {w['label']} — {w['title']}"
+            .replace("\n", " "): w["id"]
+            for w in data["overflow"]
+        }
+
+        if not choices:
+            return
+
+        selected = subprocess.run(
+            ["fuzzel", "--dmenu", "-p", "Window: "],
+            input="\n".join(choices) + "\n",
+            text=True,
+            stdout=subprocess.PIPE
+        )
+
+        target = choices.get(selected.stdout.strip())
+
+        if target is None:
+            return
+
+    else:
+        window = data["slots"][index]
+
+        if window is None:
+            return
+
+        target = window["id"]
+
+    subprocess.run(
+        [str(CONTROL), "click", str(target)],
+        check=True
+    )
+
+
+if __name__ == "__main__":
+    action = sys.argv[1]
+
+    if action == "daemon":
+        run_daemon()
+    elif action == "get":
+        print(json.dumps(get(), indent=2))
+    elif action == "watch":
+        watch(int(sys.argv[2]))
+    elif action == "click":
+        click(int(sys.argv[2]))

@@ -1,0 +1,8 @@
+#!/bin/bash
+set -euo pipefail
+
+base="$(cd -- "$(dirname -- "$0")" && pwd)"
+
+exec flock -n -o \
+    "${XDG_RUNTIME_DIR:?}/sable-app-menu.lock" \
+    "$base/sable-layout-popup"

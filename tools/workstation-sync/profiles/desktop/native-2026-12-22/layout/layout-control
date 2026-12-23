@@ -1,0 +1,114 @@
+#!/usr/bin/env python3
+
+import json
+import subprocess
+import sys
+
+
+def ipc(kind):
+    return json.loads(subprocess.check_output(
+        ["swaymsg", "-r", "-t", kind], text=True
+    ))
+
+
+def walk(node):
+    yield node
+
+    for key in ("nodes", "floating_nodes"):
+        for child in node.get(key, []):
+            yield from walk(child)
+
+
+def workspace():
+    focused = next(
+        w for w in ipc("get_workspaces") if w["focused"]
+    )
+
+    return next(
+        n for n in walk(ipc("get_tree"))
+        if n["id"] == focused["id"]
+    )
+
+
+def main_group(ws):
+    group = ws
+
+    while len(group.get("nodes", [])) == 1:
+        child = group["nodes"][0]
+
+        if not child.get("nodes"):
+            break
+
+        group = child
+
+    return group
+
+
+def command(node_id, action):
+    result = subprocess.run(
+        ["swaymsg", "-r", f"[con_id={node_id}] {action}"],
+        capture_output=True, text=True
+    )
+
+    if result.returncode:
+        raise RuntimeError(result.stdout or result.stderr)
+
+    if not all(x.get("success") for x in json.loads(result.stdout)):
+        raise RuntimeError(result.stdout)
+
+
+try:
+    action = sys.argv[1]
+    ws = workspace()
+    group = main_group(ws)
+
+    if action == "current":
+        print(group.get("layout", "none"))
+
+    elif action in ("tabbed", "stacking", "splith", "splitv"):
+        children = group.get("nodes", [])
+
+        if not children:
+            raise RuntimeError("No tiled windows in this workspace.")
+
+        target = children[0]["id"]
+
+        command(target, f"layout {action}")
+
+        expected = "stacked" if action == "stacking" else action
+        actual = main_group(workspace()).get("layout")
+
+        if actual != expected:
+            raise RuntimeError(
+                f"Requested {expected}, observed {actual}"
+            )
+
+        print(f"PASS: Current workspace layout is {actual}")
+
+    elif action in ("fullscreen", "floating", "float", "unfloat"):
+        focused = next(
+            (
+                n for n in walk(ws)
+                if n.get("focused")
+                and n.get("type") in ("con", "floating_con")
+                and not n.get("nodes")
+            ),
+            None
+        )
+
+        if not focused:
+            raise RuntimeError("No focused application window.")
+
+        command(focused["id"], {
+            "fullscreen": "fullscreen toggle",
+            "floating": "floating toggle",
+            "float": "floating enable",
+            "unfloat": "floating disable"
+        }[action])
+
+    else:
+        raise RuntimeError("Unsupported layout action.")
+
+except Exception as error:
+    print(str(error), file=sys.stderr)
+    sys.exit(1)

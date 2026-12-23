@@ -1,0 +1,25 @@
+#!/bin/bash
+
+bin="$HOME/.local/bin"
+
+case "${1:-}" in
+    foot)
+        exec "$bin/sable-window-control" foot toggle ;;
+    firefox)
+        exec "$bin/sable-window-control" firefox toggle ;;
+    thunar)
+        exec thunar ;;
+    geany)
+        exec geany ;;
+    celluloid)
+        exec "$bin/sable-window-control" \
+            io.github.celluloid_player.Celluloid toggle ;;
+    mpv)
+        exec mpv --idle=yes --force-window=yes --terminal=no ;;
+    ardour)
+        exec "$bin/sable-ardour-control" ardour toggle ;;
+    record)
+        exec "$bin/sable-screencap-control" toggle ;;
+    calendar)
+        exec "$bin/sable-calendar" --toggle ;;
+esac

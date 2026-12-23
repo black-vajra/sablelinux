@@ -1,0 +1,262 @@
+#!/usr/bin/env python3
+
+import fcntl
+import json
+import os
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+runtime = Path(os.environ["XDG_RUNTIME_DIR"])
+session = Path(os.environ["SWAYSOCK"]).name
+
+# Compatible with the existing application controller.
+STATE = runtime / f"sable-window-control-{session}.json"
+LOCK = runtime / f"sable-window-control-{session}.lock"
+
+META = runtime / f"sable-taskbar-meta-{session}.json"
+
+LABELS = {
+    "foot": "Foot",
+    "firefox": "Firefox",
+    "thunar": "Thunar",
+    "geany": "Geany",
+    "mpv": "MPV",
+    "io.github.celluloid_player.celluloid": "Celluloid",
+}
+
+
+def sway(*args):
+    return json.loads(subprocess.check_output(
+        ["swaymsg", "-r", *args],
+        text=True,
+        timeout=5
+    ))
+
+
+def load(path):
+    try:
+        return json.loads(path.read_text())
+    except FileNotFoundError:
+        return {}
+
+
+def save(path, data):
+    temporary = path.with_suffix(".tmp")
+    temporary.write_text(json.dumps(data))
+    temporary.replace(path)
+
+
+def workspace_identity(name):
+    match = re.fullmatch(r"([1-9]|10)(?::.*)?", str(name))
+    return match.group(1) if match else name
+
+
+def current_workspace():
+    return next(
+        w["name"] for w in sway("-t", "get_workspaces")
+        if w.get("focused")
+    )
+
+
+def windows():
+    found = []
+
+    def walk(node, workspace=None,
+             layout=None, floating=False):
+
+        if node.get("type") == "workspace":
+            workspace = node.get("name")
+            floating = False
+
+        floating = floating or (
+            node.get("type") == "floating_con"
+        )
+
+        props = node.get("window_properties") or {}
+
+        app = (
+            node.get("app_id")
+            or props.get("class")
+            or props.get("instance")
+        )
+
+        if app or node.get("window") is not None:
+            app = app or "Window"
+
+            found.append({
+                "id": node["id"],
+                "app": app,
+                "label": LABELS.get(app.lower(), app),
+                "title": node.get("name") or app,
+                "workspace": workspace,
+                "layout": layout,
+                "floating": floating,
+                "focused": node.get("focused", False),
+            })
+
+        for child in node.get("nodes", []):
+            walk(
+                child, workspace,
+                node.get("layout"), floating
+            )
+
+        for child in node.get("floating_nodes", []):
+            walk(
+                child, workspace,
+                node.get("layout"), True
+            )
+
+    walk(sway("-t", "get_tree"))
+    return found
+
+
+def execute(window, command):
+    result = sway(
+        f"[con_id={int(window['id'])}] {command}"
+    )
+
+    if not result or not all(
+        item.get("success") for item in result
+    ):
+        raise RuntimeError(str(result))
+
+
+def inventory():
+    workspace = current_workspace()
+    identity = workspace_identity(workspace)
+
+    state = load(STATE)
+    metadata = load(META)
+
+    all_windows = windows()
+
+    scratch_ids = {
+        str(w["id"]) for w in all_windows
+        if w["workspace"] == "__i3_scratch"
+    }
+
+    state = {
+        key: value for key, value in state.items()
+        if key in scratch_ids
+    }
+
+    metadata = {
+        key: value for key, value in metadata.items()
+        if key in scratch_ids
+    }
+
+    result = []
+
+    for window in all_windows:
+        key = str(window["id"])
+
+        if window["workspace"] == workspace:
+            window["class"] = (
+                "focused" if window["focused"]
+                else "visible"
+            )
+
+        elif (
+            window["workspace"] == "__i3_scratch"
+            and workspace_identity(state.get(key)) == identity
+        ):
+            window["class"] = "hidden"
+
+        else:
+            continue
+
+        result.append(window)
+
+    return workspace, result, state, metadata
+
+
+def click(window_id):
+    workspace, available, state, metadata = inventory()
+
+    window = next(
+        (w for w in available if w["id"] == window_id),
+        None
+    )
+
+    if window is None:
+        sys.exit("Window no longer belongs to this workspace.")
+
+    key = str(window_id)
+
+    if window["class"] == "hidden":
+
+        original = metadata.get(key, {})
+
+        execute(window, "scratchpad show")
+
+        state.pop(key, None)
+        metadata.pop(key, None)
+
+        save(STATE, state)
+        save(META, metadata)
+
+        if not original.get("floating", False):
+            execute(window, "floating disable")
+
+        execute(window, "focus")
+        print("Restored:", window["label"])
+        return
+
+    if not window["focused"]:
+        execute(window, "focus")
+        print("Focused:", window["label"])
+        return
+
+    # Tabbed and stacked windows remain managed by Sway.
+    if (
+        not window["floating"]
+        and window["layout"] in ("tabbed", "stacked")
+    ):
+        print("Already focused:", window["label"])
+        return
+
+    # Hide focused tiled or floating windows.
+    state[key] = workspace_identity(workspace)
+
+    metadata[key] = {
+        "floating": window["floating"],
+        "layout": window["layout"],
+    }
+
+    save(STATE, state)
+    save(META, metadata)
+
+    try:
+        execute(window, "move scratchpad")
+    except Exception:
+        state.pop(key, None)
+        metadata.pop(key, None)
+        save(STATE, state)
+        save(META, metadata)
+        raise
+
+    print("Hidden:", window["label"])
+
+
+def main():
+    if len(sys.argv) == 2 and sys.argv[1] == "list":
+        workspace, available, _, _ = inventory()
+
+        print(json.dumps({
+            "workspace": workspace,
+            "windows": available
+        }, indent=2))
+
+    elif len(sys.argv) == 3 and sys.argv[1] == "click":
+        click(int(sys.argv[2]))
+
+    else:
+        sys.exit("Usage: sable-taskbar-control list | click ID")
+
+
+if __name__ == "__main__":
+    with LOCK.open("a") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        main()
