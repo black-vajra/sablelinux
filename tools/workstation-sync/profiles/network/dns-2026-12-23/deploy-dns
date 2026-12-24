@@ -1,0 +1,148 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+policy="${1:?DNS policy required}"
+
+expected_host="${2:?Expected hostname required}"
+
+if [[ "$(hostname)" != "$expected_host" ]]; then
+    echo "STOP: Unexpected host identity."
+    exit 1
+fi
+
+case "$policy" in
+    home)
+        dns="${3:?Local DNS gateway required}"
+
+        python3 - "$dns" <<'VALIDATE_IP'
+import ipaddress
+import sys
+
+ipaddress.IPv4Address(sys.argv[1])
+VALIDATE_IP
+
+        dot=no
+        ;;
+    portable)
+        dns="9.9.9.9#dns.quad9.net 149.112.112.112#dns.quad9.net"
+        dot=yes
+        ;;
+    *)
+        echo "STOP: Unsupported DNS policy."
+        exit 1
+        ;;
+esac
+
+[[ "$(id -u)" == 0 ]] || exit 1
+
+dropin="/etc/systemd/resolved.conf.d/zz-sable-${policy}-dns.conf"
+
+echo "=== HOST AND POLICY ==="
+echo "Host: $(hostname)"
+echo "Policy: $policy"
+echo "DNS: $dns"
+echo "Direct DoT: $dot"
+
+if [[ -e "$dropin" || -L "$dropin" ]]; then
+    echo "STOP: DNS policy already exists."
+    exit 1
+fi
+
+echo
+echo "=== PRESERVE EXISTING CONFIGURATION ==="
+
+if [[ ! -d /var/backups ]]; then
+    install -d -o root -g root -m 0700 /var/backups
+fi
+
+backup=$(mktemp -d /var/backups/sable-dns-XXXXXXXX)
+
+cp -a /etc/systemd/resolved.conf "$backup/"
+cp -a /etc/systemd/resolved.conf.d "$backup/"
+cp -a /etc/resolv.conf "$backup/"
+
+echo "Backup: $backup"
+
+rollback() {
+    rc=$?
+    trap - EXIT
+
+    if (( rc != 0 )); then
+        echo "=== VALIDATION FAILED: ROLLBACK ==="
+
+        rm -f "$dropin"
+
+        cp -a --remove-destination \
+            "$backup/resolv.conf" /etc/resolv.conf
+
+        systemctl restart systemd-resolved
+
+        echo "Original DNS configuration restored."
+    fi
+
+    exit "$rc"
+}
+
+trap rollback EXIT
+
+echo
+echo "=== INSTALL VALIDATED DNS POLICY ==="
+
+cat > "$dropin" <<CONFIG
+[Resolve]
+DNS=
+DNS=$dns
+FallbackDNS=
+DNSOverTLS=$dot
+DNSSEC=yes
+DNSStubListener=yes
+CONFIG
+
+chmod 644 "$dropin"
+
+ln -sfn /run/systemd/resolve/stub-resolv.conf \
+    /etc/resolv.conf
+
+echo
+echo "=== RESTART LOCAL RESOLVER ==="
+
+systemctl restart systemd-resolved
+systemctl is-active --quiet systemd-resolved
+
+resolvectl flush-caches
+
+echo
+echo "=== VERIFY RESOLVER ==="
+
+resolvectl status
+
+echo
+echo "=== VERIFY APPLICATION RESOLUTION ==="
+
+getent ahostsv4 example.org
+
+echo
+echo "=== VERIFY ENCRYPTED QUAD9 TRANSPORT ==="
+
+result=$(timeout 30 resolvectl query -t TXT proto.on.quad9.net)
+
+printf '%s\n' "$result"
+
+grep -Eq 'IN TXT "dot"' <<< "$result"
+
+echo "PASS: Quad9 DNS over TLS confirmed."
+
+if command -v dig >/dev/null; then
+    dig proto.on.quad9.net. TXT \
+        +short +time=5 +tries=1 |
+        grep -Fx '"dot"'
+fi
+
+echo
+echo "=== VERIFY NETWORK ROUTING ==="
+
+ip -4 route
+
+echo
+echo "PASS: $(hostname) DNS policy validated."
+echo "Backup: $backup"
