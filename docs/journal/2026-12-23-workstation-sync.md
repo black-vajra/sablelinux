@@ -195,3 +195,80 @@ The production Mesa and ROCm graphics stack was not modified.
 
 Proceed with ASUS hardware inventory and desktop migration
 after synchronizing this engineering checkpoint.
+
+## Laptop multimedia and calendar completion
+
+### Deployment targets
+
+- HP EliteBook 645 G9: elitebook-lan
+- ASUS: sable-asus
+
+### Canonical Celluloid deployment
+
+Celluloid 0.29 was packaged from the existing Z890 build
+without recompilation.
+
+Canonical package SHA256:
+fd22b6bfb6ba9cbf210d47385499bcfc2f852fa39b85f66e97692c08de6afaa0
+
+Canonical executable SHA256:
+715e3e8a9821daf1b56a4ede62c9ec606023310448d9135ea51bf02826c75836
+
+The EliteBook deployment passed package integrity,
+runtime symbol resolution, destination conflict checks,
+desktop integration and executable checksum verification.
+
+Laptop media playback was operator-confirmed.
+
+### Application launcher synchronization
+
+The existing canonical sable-window-control utility
+and native Applications popup dispatcher were used
+for the Celluloid launch action.
+
+Existing workstation-specific desktop configurations
+were retained.
+
+### Native calendar
+
+The existing canonical native calendar executable
+was deployed to both laptops without recompilation.
+
+Executable SHA256:
+c6928f2e2bfeddbd0b00bca92f378b896aedd852974b7a2063686b8f13686ff4
+
+The upper Waybar date/time module invokes:
+
+    sable-calendar --toggle
+
+Required graphical behavior:
+- Date/time click opens the calendar.
+- A second date/time click closes it.
+- Escape closes it.
+- The calendar Close button closes it.
+
+Calendar deployment passed checksum and runtime
+compatibility validation on both laptops.
+Operator reported satisfactory operation.
+
+### Deferred defect
+
+Sable Media Player exhibits two STOP controls,
+neither of which performs the expected stop action.
+
+Playback, pause and seeking are operational.
+Consolidate STOP controls into one functional control
+in a future development session.
+
+### Engineering follow-up
+
+Reuse established Pavilion deployment procedures
+and canonical workstation synchronization components.
+
+Avoid redundant inventories and ad hoc deployment
+workflows where validated procedures already exist.
+
+Formalize reusable multimedia and calendar packaging,
+including recoverable canonical calendar source,
+persistent artifact manifests and deployment scripts.
+
