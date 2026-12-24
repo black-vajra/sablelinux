@@ -116,3 +116,48 @@ Status: IN PROGRESS — engineering plan recorded; Z890 host outputs not yet rec
 Read-only host observation sources -> normalization and SQLite evidence store -> deterministic baseline/detection -> desktop notification -> local evidence viewer and diagnostic guidance. Optional local AI consumes bounded evidence through a read-only interface; it does not control the collector or enforcement. Select packet/flow engines only after inventory and measured baseline work. Keep raw sensitive observations out of Git; journal only reviewed, sanitized findings and acceptance outcomes.
 
 Next: run SNO-001A as the ordinary desktop user on the canonical Z890. Review its output before choosing further tests. A missing tool is an inventory finding, not permission to install it.
+
+## 2026-12-24 — SNO-NET-001: Comparative network throughput
+
+### Observational evidence
+
+A slow Orville astronomical data acquisition provided
+a practical network performance diagnostic exercise.
+
+- Pavilion Ethernet: 1000 Mbps, full duplex.
+- Sampled interface errors and drops: zero.
+- Archive traffic routed directly, without WireGuard.
+- Orville measured throughput: 5.592 Mbps.
+- Z890 Cloudflare control throughput: 346.2 Mbps.
+- Pavilion Cloudflare control throughput: 390.8 Mbps.
+- Archive TCP connection establishment: approximately 80 ms.
+- Archive HTTPS first response byte: approximately 258 ms.
+- Archive ICMP echo requests received no replies.
+- Existing ss binary was outside the remote SSH PATH.
+
+The Pavilion achieved approximately 70 times the Orville
+throughput against an independent test destination while
+the scientific acquisition remained active.
+
+Evidence supports a destination-specific upstream
+throughput limitation. Server throttling, remote congestion
+and route-dependent limitations remain unresolved.
+
+### SableNet Observatory development objectives
+
+- Automated route and VPN-path verification.
+- Interface speed, duplex, error and drop diagnostics.
+- Per-connection throughput monitoring.
+- DNS, TCP, TLS and response-time measurements.
+- Bounded comparative bandwidth testing.
+- Human-readable bottleneck assessment with evidence
+  and uncertainty.
+- Review non-interactive SSH PATH through WorkstationSync.
+
+Future controlled VPN comparisons and archive parallelism
+tests remain pending. Respect provider usage limits.
+
+Diagnostic functionality must operate independently
+of AI and must not change network configuration by default.
+
+No network configuration was modified.
