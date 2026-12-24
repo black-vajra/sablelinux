@@ -46,3 +46,23 @@
 - Complete EliteBook workstation synchronization.
 - Validate remote Chattie access without local inference.
 - Evaluate Ardour on both laptops according to resources.
+
+## Kdenlive hardware-rendering optimization
+
+2026-12-24 checkpoint:
+
+- [x] Establish operational Kdenlive installation on Z890.
+- [x] Establish application-private GLVND and Mesa runtime.
+- [x] Validate AMD VAAPI H264 hardware encoding.
+- [x] Validate live GPU encoding during Kdenlive rendering.
+- [ ] Complete comparative render performance benchmarks.
+- [ ] Investigate parallel MLT timeline processing.
+- [ ] Evaluate GPU-assisted source decoding and scaling.
+- [ ] Validate HEVC and AV1 hardware encoding.
+- [ ] Automate runtime construction and accelerator discovery.
+- [ ] Resolve UTF-8 locale warning.
+
+Deployment policy: Z890 only; exclude from WorkstationSync.
+
+Engineering record:
+docs/journal/2026-12-24-kdenlive.md
