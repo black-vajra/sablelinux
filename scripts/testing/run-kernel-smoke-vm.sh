@@ -12,7 +12,7 @@ die() {
 
 candidate_id="$1"
 
-[[ "$candidate_id" =~ ^[0-9]{8}T[0-9]{6}Z-[0-9a-f]{7}-linux-6[.]16[.]1-(xattr-test1|asus-test1|portable-test1|wifi-recovery1|beta1-test1)$ ]] ||
+[[ "$candidate_id" =~ ^[0-9]{8}T[0-9]{6}Z-[0-9a-f]{7}-linux-6[.]16[.]1-(xattr-test1|asus-test1|portable-test1|wifi-recovery1|beta1-test1|realtek-test1)$ ]] ||
     die "invalid candidate identifier"
 
 repo="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"

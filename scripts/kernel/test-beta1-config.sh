@@ -3,6 +3,12 @@ set -Eeuo pipefail
 
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 PRODUCTION="$REPO/scripts/kernel/build-kernel.sh"
+
+PROFILE="${1:-beta1-test1}"
+case "$PROFILE" in
+    beta1-test1|realtek-test1) ;;
+    *) echo "Unsupported test profile: $PROFILE" >&2; exit 1 ;;
+esac
 SOURCE="/srv/sablelinux/cache/downloads/linux-6.16.1.tar.xz"
 BASELINE="$REPO/docs/release-validation/gpu-test2-2026-10-08/kernel.config"
 
@@ -84,7 +90,7 @@ git -C "$TMP/repo" \
     commit -qm "test: isolated Beta 1 configuration fixture"
 
 "$TMP/repo/scripts/kernel/build-kernel.sh" \
-    prepare beta1-test1 > "$TMP/prepare.log" 2>&1 || {
+    prepare "$PROFILE" > "$TMP/prepare.log" 2>&1 || {
         cat "$TMP/prepare.log"
         die "Beta 1 preparation failed"
     }
@@ -133,7 +139,16 @@ do
     assert_config "$option" y
 done
 
-grep -Fqx 'CONFIG_LOCALVERSION="-sable-beta1-test1"' "$CONFIG" ||
+if [[ "$PROFILE" == realtek-test1 ]]; then
+    for option in RTW88 RTW88_CORE RTW88_PCI RTW88_8821C RTW88_8821CE; do
+        assert_config "$option" m
+    done
+else
+    grep -Fqx '# CONFIG_RTW88 is not set' "$CONFIG" ||
+        die "Beta 1 baseline unexpectedly changed"
+fi
+
+grep -Fqx "CONFIG_LOCALVERSION=\"-sable-$PROFILE\"" "$CONFIG" ||
     die "incorrect Beta 1 kernel local version"
 
 grep -Fqx '# CONFIG_LOCALVERSION_AUTO is not set' "$CONFIG" ||
@@ -147,5 +162,5 @@ echo "=== FINAL CONFIGURATION SHA256 ==="
 sha256sum "$CONFIG"
 
 echo "=== RESULT ==="
-echo "PASS: Beta 1 real-Kconfig regression"
+echo "PASS: $PROFILE real-Kconfig regression"
 echo "Evidence: $TMP"

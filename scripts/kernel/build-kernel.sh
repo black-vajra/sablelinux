@@ -78,11 +78,19 @@ validate_touchpad_config() {
     done
 }
 
+validate_realtek_config() {
+    local option
+    for option in RTW88 RTW88_CORE RTW88_PCI RTW88_8821C RTW88_8821CE; do
+        grep -Fqx "CONFIG_$option=m" "$1" ||
+            die "Realtek candidate requires CONFIG_$option=m"
+    done
+}
+
 prepare() {
-    [[ $# -le 1 ]] || die "usage: prepare [xattr-test1|asus-test1|portable-test1|wifi-recovery1|beta1-test1]"
+    [[ $# -le 1 ]] || die "usage: prepare [xattr-test1|asus-test1|portable-test1|wifi-recovery1|beta1-test1|realtek-test1]"
     local profile="${1:-xattr-test1}"
     case "$profile" in
-        xattr-test1|asus-test1|portable-test1|wifi-recovery1|beta1-test1) ;;
+        xattr-test1|asus-test1|portable-test1|wifi-recovery1|beta1-test1|realtek-test1) ;;
         *) die "unknown kernel profile: $profile" ;;
     esac
     local localversion="-sable-$profile"
@@ -191,25 +199,25 @@ for old, new in changes:
 path.write_text(text)
 CONFIG_PY
 
-    if [[ "$profile" == asus-test1 || "$profile" == portable-test1 || "$profile" == wifi-recovery1 || "$profile" == beta1-test1 ]]; then
+    if [[ "$profile" == asus-test1 || "$profile" == portable-test1 || "$profile" == wifi-recovery1 || "$profile" == beta1-test1 || "$profile" == realtek-test1 ]]; then
         "$source_dir/scripts/config" --file "$config_file" --module IWLMVM ||
             die "could not enable IWLMVM"
     fi
 
-    if [[ "$profile" == portable-test1 || "$profile" == wifi-recovery1 || "$profile" == beta1-test1 ]]; then
+    if [[ "$profile" == portable-test1 || "$profile" == wifi-recovery1 || "$profile" == beta1-test1 || "$profile" == realtek-test1 ]]; then
         "$source_dir/scripts/config" --file "$config_file" \
             --enable PINCTRL --enable GPIOLIB --enable PINCTRL_AMD --enable COMMON_CLK --enable I2C_DESIGNWARE_CORE --enable I2C_DESIGNWARE_PLATFORM \
             --enable I2C_HID_ACPI --enable HID_MULTITOUCH ||
             die "could not enable portable touchpad drivers"
     fi
 
-    if [[ "$profile" == wifi-recovery1 || "$profile" == beta1-test1 ]]; then
+    if [[ "$profile" == wifi-recovery1 || "$profile" == beta1-test1 || "$profile" == realtek-test1 ]]; then
         "$source_dir/scripts/config" --file "$config_file" \
             --module ATH11K --module ATH11K_PCI ||
             die "could not enable Qualcomm wireless support"
     fi
 
-    if [[ "$profile" == beta1-test1 ]]; then
+    if [[ "$profile" == beta1-test1 || "$profile" == realtek-test1 ]]; then
         "$source_dir/scripts/config" --file "$config_file" \
             --module BT \
             --module BT_HCIBTUSB \
@@ -221,6 +229,12 @@ CONFIG_PY
             die "could not enable Bluetooth support"
     fi
 
+    if [[ "$profile" == realtek-test1 ]]; then
+        "$source_dir/scripts/config" --file "$config_file" \
+            --module RTW88 --module RTW88_8821CE ||
+            die "could not enable Realtek wireless support"
+    fi
+
     # Resolve the candidate configuration against upstream Kconfig.
     # All generated files remain inside the isolated obj directory.
     make -C "$source_dir" O="$stage/obj" olddefconfig \
@@ -230,16 +244,16 @@ CONFIG_PY
     grep -Fqx "CONFIG_LOCALVERSION=\"$localversion\"" "$config_file" ||
         die "candidate local version was not retained"
 
-    if [[ "$profile" == asus-test1 || "$profile" == portable-test1 || "$profile" == wifi-recovery1 || "$profile" == beta1-test1 ]]; then
+    if [[ "$profile" == asus-test1 || "$profile" == portable-test1 || "$profile" == wifi-recovery1 || "$profile" == beta1-test1 || "$profile" == realtek-test1 ]]; then
         grep -qx 'CONFIG_IWLMVM=m' "$config_file" ||
             die "IWLMVM was not retained as a module"
     fi
 
-    if [[ "$profile" == portable-test1 || "$profile" == wifi-recovery1 || "$profile" == beta1-test1 ]]; then
+    if [[ "$profile" == portable-test1 || "$profile" == wifi-recovery1 || "$profile" == beta1-test1 || "$profile" == realtek-test1 ]]; then
         validate_touchpad_config "$config_file"
     fi
 
-    if [[ "$profile" == wifi-recovery1 || "$profile" == beta1-test1 ]]; then
+    if [[ "$profile" == wifi-recovery1 || "$profile" == beta1-test1 || "$profile" == realtek-test1 ]]; then
         for option in ATH11K ATH11K_PCI; do
             grep -Fqx "CONFIG_$option=m" "$config_file" ||
                 die "recovery candidate requires CONFIG_$option=m"
@@ -250,7 +264,7 @@ CONFIG_PY
         done
     fi
 
-    if [[ "$profile" == beta1-test1 ]]; then
+    if [[ "$profile" == beta1-test1 || "$profile" == realtek-test1 ]]; then
         for option in BT BT_HCIBTUSB BT_RFCOMM BT_BNEP BT_HIDP; do
             grep -Fqx "CONFIG_$option=m" "$config_file" ||
                 die "Bluetooth module unavailable: CONFIG_$option"
@@ -260,6 +274,10 @@ CONFIG_PY
             grep -Fqx "CONFIG_$option=y" "$config_file" ||
                 die "Bluetooth protocol unavailable: CONFIG_$option"
         done
+    fi
+
+    if [[ "$profile" == realtek-test1 ]]; then
+        validate_realtek_config "$config_file"
     fi
 
     grep -qx 'CONFIG_SQUASHFS=y' "$config_file" ||
@@ -308,7 +326,7 @@ build() {
     local stage="$root/$candidate_id"
     local path expected_release recorded_commit
 
-    [[ "$candidate_id" =~ ^[0-9]{8}T[0-9]{6}Z-[0-9a-f]{7}-linux-6[.]16[.]1-(xattr-test1|asus-test1|portable-test1|wifi-recovery1|beta1-test1)$ ]] ||
+    [[ "$candidate_id" =~ ^[0-9]{8}T[0-9]{6}Z-[0-9a-f]{7}-linux-6[.]16[.]1-(xattr-test1|asus-test1|portable-test1|wifi-recovery1|beta1-test1|realtek-test1)$ ]] ||
         die "invalid candidate identifier"
 
     [[ -d "$root" && ! -L "$root" ]] ||
@@ -389,6 +407,10 @@ build() {
             grep -Eq "^CONFIG_$option=[my]$" "$stage/obj/.config" ||
                 die "candidate Qualcomm dependency missing: CONFIG_$option"
         done
+    fi
+
+    if [[ "$expected_release" == 6.16.1-sable-realtek-test1 ]]; then
+        validate_realtek_config "$stage/obj/.config"
     fi
 
     # Verify every extracted source entry against the authenticated archive.
@@ -600,7 +622,7 @@ case "$COMMAND" in
         compile_kernel "${@:2}"
         ;;
     *)
-        printf 'Usage: %s {check|prepare [xattr-test1|asus-test1|portable-test1|wifi-recovery1|beta1-test1]|build <candidate-id>|compile <candidate-id>}\n' "$0" >&2
+        printf 'Usage: %s {check|prepare [xattr-test1|asus-test1|portable-test1|wifi-recovery1|beta1-test1|realtek-test1]|build <candidate-id>|compile <candidate-id>}\n' "$0" >&2
         exit 2
         ;;
 esac
