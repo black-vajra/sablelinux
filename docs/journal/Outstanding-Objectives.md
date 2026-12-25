@@ -110,3 +110,17 @@ Sources: [Dedicated journal](SableNet-Observatory.md) — separate project; init
 
 ---
 Initial count: 58 outstanding checklist entries; December 21 host-work reconciliation: 60 (two new source-capture/qualification entries, not two new feature implementations). Interim workstation synchronization objective: 61; approved Ansible evaluation: 62; available-scripts catalog: 63. This is a count of grouped work packages, not estimates of effort. Release-blocker priority: SL-CRIT-001 and release privacy/composition/metadata gates, then canonical inputs and ordered release validation; parallel feature research may proceed under its approved scope without bypassing these gates.
+
+### Next kernel/system release — Wireless management
+
+- [ ] **NET-WIFI-TOOLS-001** — Build and validate iw 6.9
+  and wpa_cli 2.11 on the canonical Z890 host.
+- [ ] Add wireless adapter discovery and access-point scanning.
+- [ ] Implement connection-state monitoring without fixed delays.
+- [ ] Replace global wpa_supplicant termination with
+  interface-specific management.
+- [ ] Validate saved network profiles and automatic reconnection.
+- [ ] Integrate wireless management with SableNet Observatory.
+
+The existing wifi-connect backend remains operational.
+These enhancements are deferred until the next release cycle.
