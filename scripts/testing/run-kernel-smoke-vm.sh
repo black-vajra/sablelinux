@@ -64,12 +64,18 @@ done
 
 [[ -x "$busybox" ]] || die "BusyBox unavailable"
 
-if readelf -l "$busybox" | grep -q INTERP; then
+busybox_headers="$(readelf -l "$busybox")" ||
+    die "could not inspect BusyBox executable"
+
+if grep -qw INTERP <<< "$busybox_headers"; then
     die "BusyBox must be statically linked"
 fi
 
-for applet in sh mount poweroff sync mkdir; do
-    "$busybox" --list | grep -qx "$applet" ||
+busybox_applets="$("$busybox" --list)" ||
+    die "could not enumerate BusyBox applets"
+
+for applet in sh mount poweroff sync mkdir uname; do
+    grep -Fxq "$applet" <<< "$busybox_applets" ||
         die "BusyBox lacks required applet: $applet"
 done
 
