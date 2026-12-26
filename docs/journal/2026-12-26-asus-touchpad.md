@@ -78,3 +78,122 @@ ASUS candidate configuration SHA256:
 
 Physical touchpad recovery remains unverified.
 The existing bootable kernel must be preserved.
+
+## Successful hardware validation
+
+Date: 2026-12-26
+
+Status: COMPLETE
+
+Kernel: 6.16.1-sable-asus-touchpad-test1
+Candidate: 20261226T181223Z-3bf2b56-linux-6.16.1-asus-touchpad-test1
+
+### Build and validation
+
+- ASUS-TP-017: Canonical preparation PASS.
+- ASUS-TP-018B: Kernel compilation PASS.
+- ASUS-TP-020: Three artifacts and 76 module files verified.
+- ASUS-TP-022: QEMU/KVM kernel smoke test PASS.
+- QEMU evidence: /srv/sablelinux/testing/kernel-smoke-Ef0u4yEQ
+- ASUS-TP-024 through 026: Transfer, checksum verification
+  and non-destructive installation PASS.
+- ASUS-TP-027: Physical hardware boot and operation PASS.
+- ASUS-TP-028: Candidate promoted to default boot entry.
+- ASUS-TP-029: Persistent boot verification PASS.
+
+### Verified hardware operation
+
+Both Intel Sunrise Point-LP I2C controllers now bind
+to intel-lpss:
+
+    0000:00:15.0 [8086:9d60]
+    0000:00:15.1 [8086:9d61]
+
+Registered input devices:
+
+    Elan Touchpad
+    Atmel
+
+Physical touchscreen and touchpad operation confirmed.
+
+Both devices remained registered following a normal reboot.
+
+The experimental i8042.nopnp parameter is unnecessary
+and absent from the validated kernel command line.
+
+### Deployment
+
+Canonical artifacts were transferred from Z890 using
+the established sable-asus-lan SSH alias (port 2269).
+
+Candidate kernel:
+
+    /boot/sablelinux-asus-touchpad-test1/vmlinuz
+
+Candidate modules:
+
+    /lib/modules/6.16.1-sable-asus-touchpad-test1/
+
+Independent EFI loader:
+
+    /boot/efi/EFI/SableLinux-ASUS-TP/GRUBX64.EFI
+
+Persistent EFI configuration:
+
+    BootCurrent: 0000
+    BootOrder: 0000,0001
+
+Original Beta1 fallback preserved and checksum verified:
+
+    /boot/sablelinux-test/vmlinuz
+    /boot/efi/EFI/BOOT/BOOTX64.EFI
+
+### Repository improvements
+
+- 3bf2b56: Intel LPSS and ELAN I2C kernel profile.
+- 1133311: ASUS candidate support in QEMU smoke harness.
+- 6705e3a: Harden BusyBox validation against premature
+  pipeline termination.
+
+### Future release integration
+
+The ASUS touchpad recovery objective is complete.
+
+Retain this configuration in future portable kernel
+profiles and evaluate its integration into the unified
+release kernel alongside validated Realtek support.
+
+Full release-image regression and broader hardware
+validation remain separate release engineering tasks.
+
+### Kernel artifact SHA256
+
+```
+f162c669d60ec66a00486063c1a63cac7cf6b5b77471c91eabfcfa504363bd84  config-6.16.1-sable-asus-touchpad-test1
+c7785cb8b46f4ff23b3d99c0d3fe73afb78fc17c86612e18f6c4995ca7945d59  System.map-6.16.1-sable-asus-touchpad-test1
+6f637390196d6daf49185949f86c302dc81ca6c9dd61c96536f96df7f506fb72  vmlinuz-6.16.1-sable-asus-touchpad-test1
+```
+
+### Transfer package SHA256
+
+```
+29c3a11952947235fdba8d1e92430929ac6262fff42b0559cff0807fdec12c2d  6.16.1-sable-asus-touchpad-test1.tar.gz
+```
+
+### EFI loader SHA256
+
+```
+cd1346fed7bc810c4edbb0484930850aeb2edf26353bbb91f61309376c40db02  asus-touchpad-test.efi
+```
+
+### Validated standalone GRUB configuration
+
+```
+set default=0
+set timeout=0
+
+menuentry "SableLinux ASUS Touchpad Test" {
+    search --no-floppy --file --set=root /sablelinux-asus-touchpad-test1/vmlinuz
+    linux /sablelinux-asus-touchpad-test1/vmlinuz root=PARTUUID=a19c36d5-6074-442f-9a53-8383bf98f67b rootfstype=ext4 rootwait ro
+}
+```
