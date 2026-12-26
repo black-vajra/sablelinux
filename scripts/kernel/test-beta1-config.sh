@@ -6,7 +6,7 @@ PRODUCTION="$REPO/scripts/kernel/build-kernel.sh"
 
 PROFILE="${1:-beta1-test1}"
 case "$PROFILE" in
-    beta1-test1|realtek-test1) ;;
+    beta1-test1|realtek-test1|asus-touchpad-test1) ;;
     *) echo "Unsupported test profile: $PROFILE" >&2; exit 1 ;;
 esac
 SOURCE="/srv/sablelinux/cache/downloads/linux-6.16.1.tar.xz"
@@ -138,6 +138,12 @@ for option in \
 do
     assert_config "$option" y
 done
+
+if [[ "$PROFILE" == asus-touchpad-test1 ]]; then
+    for option in X86_INTEL_LPSS MFD_INTEL_LPSS MFD_INTEL_LPSS_PCI PINCTRL_INTEL PINCTRL_SUNRISEPOINT MOUSE_ELAN_I2C MOUSE_ELAN_I2C_I2C; do
+        assert_config "$option" y
+    done
+fi
 
 if [[ "$PROFILE" == realtek-test1 ]]; then
     for option in RTW88 RTW88_CORE RTW88_PCI RTW88_8821C RTW88_8821CE; do
