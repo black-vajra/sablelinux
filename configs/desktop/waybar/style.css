@@ -208,3 +208,29 @@ window#waybar {
     color: #ffffff;
     background: #312e81;
 }
+
+/* Sable Bluetooth Manager */
+#custom-bluetooth {
+    margin: 4px 3px;
+    padding: 0 9px;
+    border-radius: 6px;
+    background-color: #201b30;
+    border: 1px solid #554476;
+    color: #85839b;
+    font-size: 15px;
+    font-family: "Font Awesome 6 Brands";
+
+}
+
+#custom-bluetooth.ready {
+    color: #a78bfa;
+}
+
+#custom-bluetooth.connected {
+    color: #34d399;
+}
+
+#custom-bluetooth:hover {
+    background-color: #4c1d95;
+    color: #ffffff;
+}

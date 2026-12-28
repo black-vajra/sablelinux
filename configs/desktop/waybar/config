@@ -37,6 +37,7 @@
     "modules-right": [
         "custom/vpn",
         "custom/lan",
+        "custom/bluetooth",
         "pulseaudio",
         "cpu",
         "memory",
@@ -80,6 +81,14 @@
         "return-type": "json",
         "format": "\uf6ff {}",
         "tooltip": true
+    },
+        "custom/bluetooth": {
+        "format": "\uf293",
+        "exec": "$HOME/.local/bin/sable-bluetooth-manager --status",
+        "return-type": "json",
+        "interval": 2,
+        "tooltip": true,
+        "on-click": "$HOME/.local/bin/sable-bluetooth-manager --toggle"
     },
     "custom/lan": {
         "exec": "$HOME/.local/bin/sable-network-status lan",

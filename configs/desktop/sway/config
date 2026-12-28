@@ -173,3 +173,6 @@ bar {
 exec waybar -c /home/sable/.config/waybar/bottom-config -s /home/sable/.config/waybar/bottom-style.css
 
 include /etc/sway/config.d/*
+
+# Sable Bluetooth Manager
+for_window [title="^SableLinux Bluetooth$"] floating enable, resize set width 560 px height 380 px, move position center, border pixel 2
