@@ -1,0 +1,7 @@
+549aa2f47949d8f2af24cc5e3a5d2a8afed271d4786eb7b4e629cac010e654bc  ./usr/bin/sbcdec
+b8c34fcce54faff278ab8eb9f3b8ced4b882171dc857565f564e8954b75ff429  ./usr/bin/sbcenc
+0258e1bdd19381c3f812ac144b1688ff3351668553b5a8fd71f01efb727e2401  ./usr/bin/sbcinfo
+ab2e351d97ee25d7836902465ef1e5589c7bc07988e5c2bdc484ac1ffee754ab  ./usr/include/sbc/sbc.h
+bf56a5e583191e7e93869a3d6dbe8a2786842d6509b2aabab15ea0b59fd7d485  ./usr/lib/libsbc.la
+158f61bcc876ec7918a06b328041dc26c4202ada75fd8f60bce801cd8e05b1cb  ./usr/lib/libsbc.so.1.3.1
+f837ca494d1c6209bbf41a5ad8144212f6fa70d394d937ca99f1e4a8aa7dae7a  ./usr/lib/pkgconfig/sbc.pc

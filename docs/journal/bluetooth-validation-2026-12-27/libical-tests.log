@@ -1,0 +1,108 @@
+Internal ctest changing into directory: /srv/sablelinux/package-builds/bluetooth-nr9lpWC9/libical-build
+Test project /srv/sablelinux/package-builds/bluetooth-nr9lpWC9/libical-build
+      Start  1: regression
+ 1/51 Test  #1: regression ...........................   Passed    0.08 sec
+      Start  2: parser-0
+ 2/51 Test  #2: parser-0 .............................   Passed    0.00 sec
+      Start  3: parser-1-1
+ 3/51 Test  #3: parser-1-1 ...........................   Passed    0.00 sec
+      Start  4: parser-1
+ 4/51 Test  #4: parser-1 .............................   Passed    0.00 sec
+      Start  5: parser-2
+ 5/51 Test  #5: parser-2 .............................   Passed    0.00 sec
+      Start  6: parser-2445
+ 6/51 Test  #6: parser-2445 ..........................   Passed    0.00 sec
+      Start  7: parser-2446
+ 7/51 Test  #7: parser-2446 ..........................   Passed    0.00 sec
+      Start  8: parser-3
+ 8/51 Test  #8: parser-3 .............................   Passed    0.00 sec
+      Start  9: parser-4
+ 9/51 Test  #9: parser-4 .............................   Passed    0.00 sec
+      Start 10: parser-5
+10/51 Test #10: parser-5 .............................   Passed    0.00 sec
+      Start 11: parser-6
+11/51 Test #11: parser-6 .............................   Passed    0.00 sec
+      Start 12: parser-7
+12/51 Test #12: parser-7 .............................   Passed    0.00 sec
+      Start 13: parser-8
+13/51 Test #13: parser-8 .............................   Passed    0.00 sec
+      Start 14: parser-calendar
+14/51 Test #14: parser-calendar ......................   Passed    0.00 sec
+      Start 15: parser-caltime
+15/51 Test #15: parser-caltime .......................   Passed    0.00 sec
+      Start 16: parser-classify
+16/51 Test #16: parser-classify ......................   Passed    0.00 sec
+      Start 17: parser-crash
+17/51 Test #17: parser-crash .........................   Passed    0.00 sec
+      Start 18: parser-get_char_test
+18/51 Test #18: parser-get_char_test .................   Passed    0.00 sec
+      Start 19: parser-incoming
+19/51 Test #19: parser-incoming ......................   Passed    0.00 sec
+      Start 20: parser-issue250
+20/51 Test #20: parser-issue250 ......................   Passed    0.00 sec
+      Start 21: parser-issue251
+21/51 Test #21: parser-issue251 ......................   Passed    0.00 sec
+      Start 22: parser-issue252
+22/51 Test #22: parser-issue252 ......................   Passed    0.00 sec
+      Start 23: parser-issue253
+23/51 Test #23: parser-issue253 ......................   Passed    0.00 sec
+      Start 24: parser-issue339
+24/51 Test #24: parser-issue339 ......................   Passed    0.00 sec
+      Start 25: parser-large
+25/51 Test #25: parser-large .........................   Passed    0.03 sec
+      Start 26: parser-malloc
+26/51 Test #26: parser-malloc ........................   Passed    0.00 sec
+      Start 27: parser-overlaps
+27/51 Test #27: parser-overlaps ......................   Passed    0.00 sec
+      Start 28: parser-process-calendar
+28/51 Test #28: parser-process-calendar ..............   Passed    0.00 sec
+      Start 29: parser-process-incoming
+29/51 Test #29: parser-process-incoming ..............   Passed    0.00 sec
+      Start 30: parser-recur-errors
+30/51 Test #30: parser-recur-errors ..................   Passed    0.00 sec
+      Start 31: parser-restriction
+31/51 Test #31: parser-restriction ...................   Passed    0.00 sec
+      Start 32: parser-smallcluster
+32/51 Test #32: parser-smallcluster ..................   Passed    0.00 sec
+      Start 33: parser-spanlist
+33/51 Test #33: parser-spanlist ......................   Passed    0.00 sec
+      Start 34: parser-stresstest
+34/51 Test #34: parser-stresstest ....................   Passed    0.00 sec
+      Start 35: parser-zday
+35/51 Test #35: parser-zday ..........................   Passed    0.00 sec
+      Start 36: recur
+36/51 Test #36: recur ................................   Passed    0.02 sec
+      Start 37: icaltm_test
+37/51 Test #37: icaltm_test ..........................   Passed    0.03 sec
+      Start 38: testmime
+38/51 Test #38: testmime .............................   Passed    0.00 sec
+      Start 39: testvcal
+39/51 Test #39: testvcal .............................   Passed    0.00 sec
+      Start 40: process
+40/51 Test #40: process ..............................   Passed    0.00 sec
+      Start 41: timezones
+41/51 Test #41: timezones ............................   Passed    0.19 sec
+      Start 42: builtin_timezones
+42/51 Test #42: builtin_timezones ....................   Passed    1.23 sec
+      Start 43: icalrecurtest
+43/51 Test #43: icalrecurtest ........................   Passed    0.01 sec
+      Start 44: icalrecurtest-rscale
+44/51 Test #44: icalrecurtest-rscale .................   Passed    0.01 sec
+      Start 45: icalrecurtest-rscale-withicu
+45/51 Test #45: icalrecurtest-rscale-withicu .........   Passed    0.06 sec
+      Start 46: icalrecurtest-rscale-withicu-dangi
+46/51 Test #46: icalrecurtest-rscale-withicu-dangi ...   Passed    0.01 sec
+      Start 47: parser_ctrl
+47/51 Test #47: parser_ctrl ..........................   Passed    0.00 sec
+      Start 48: icalcomponent_fuzz1
+48/51 Test #48: icalcomponent_fuzz1 ..................   Passed    0.00 sec
+      Start 49: icalcomponent_fuzz2
+49/51 Test #49: icalcomponent_fuzz2 ..................   Passed    0.00 sec
+      Start 50: icaltime_fuzz
+50/51 Test #50: icaltime_fuzz ........................   Passed    0.00 sec
+      Start 51: icalcomponent_timefuzz
+51/51 Test #51: icalcomponent_timefuzz ...............   Passed    0.00 sec
+
+100% tests passed, 0 tests failed out of 51
+
+Total Test time (real) =   1.73 sec

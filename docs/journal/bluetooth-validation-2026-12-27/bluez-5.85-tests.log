@@ -1,0 +1,121 @@
+make --no-print-directory check-am
+make --no-print-directory check-TESTS
+  CC       unit/test-tester.o
+  CCLD     unit/test-tester
+PASS: unit/test-tester
+  CC       unit/test-eir.o
+  CC       src/eir.o
+  CCLD     unit/test-eir
+PASS: unit/test-eir
+  CC       unit/test-uuid.o
+  CCLD     unit/test-uuid
+PASS: unit/test-uuid
+  CC       unit/test-textfile.o
+  CCLD     unit/test-textfile
+PASS: unit/test-textfile
+  CC       unit/test-crc.o
+  CCLD     unit/test-crc
+PASS: unit/test-crc
+  CC       unit/test-crypto.o
+  CCLD     unit/test-crypto
+PASS: unit/test-crypto
+  CC       unit/test-ecc.o
+  CCLD     unit/test-ecc
+PASS: unit/test-ecc
+  CC       unit/test-ringbuf.o
+  CCLD     unit/test-ringbuf
+PASS: unit/test-ringbuf
+  CC       unit/test-queue.o
+  CCLD     unit/test-queue
+PASS: unit/test-queue
+  CC       unit/test-mgmt.o
+  CCLD     unit/test-mgmt
+PASS: unit/test-mgmt
+  CC       unit/test-uhid.o
+  CCLD     unit/test-uhid
+PASS: unit/test-uhid
+  CC       unit/test-sdp.o
+  CC       src/sdpd-database.o
+  CC       src/sdpd-service.o
+  CC       src/sdpd-request.o
+  CCLD     unit/test-sdp
+PASS: unit/test-sdp
+  CC       unit/test-avdtp.o
+  CC       unit/avdtp.o
+  CCLD     unit/test-avdtp
+PASS: unit/test-avdtp
+  CC       unit/test-avctp.o
+  CC       unit/avctp.o
+  CCLD     unit/test-avctp
+PASS: unit/test-avctp
+  CC       unit/test-avrcp.o
+  CC       unit/avrcp-lib.o
+  CCLD     unit/test-avrcp
+PASS: unit/test-avrcp
+  CC       unit/test-hfp.o
+  CCLD     unit/test-hfp
+PASS: unit/test-hfp
+  CC       unit/test-gdbus-client.o
+  CCLD     unit/test-gdbus-client
+PASS: unit/test-gdbus-client
+  CC       unit/util.o
+  CC       unit/test-gobex-header.o
+  CCLD     unit/test-gobex-header
+PASS: unit/test-gobex-header
+  CC       unit/test-gobex-packet.o
+  CCLD     unit/test-gobex-packet
+PASS: unit/test-gobex-packet
+  CC       unit/test-gobex.o
+  CCLD     unit/test-gobex
+PASS: unit/test-gobex
+  CC       unit/test-gobex-transfer.o
+  CCLD     unit/test-gobex-transfer
+PASS: unit/test-gobex-transfer
+  CC       unit/test-gobex-apparam.o
+  CCLD     unit/test-gobex-apparam
+PASS: unit/test-gobex-apparam
+  CC       unit/test-lib.o
+  CCLD     unit/test-lib
+PASS: unit/test-lib
+  CC       unit/test-gatt.o
+  CCLD     unit/test-gatt
+PASS: unit/test-gatt
+  CC       unit/test-hog.o
+  CC       profiles/input/hog-lib.o
+  CC       profiles/scanparam/scpp.o
+  CC       profiles/battery/bas.o
+  CC       profiles/deviceinfo/dis.o
+  CC       attrib/att.o
+  CC       attrib/gatt.o
+  CC       attrib/gattrib.o
+  CCLD     unit/test-hog
+PASS: unit/test-hog
+  CC       unit/test-gattrib.o
+  CCLD     unit/test-gattrib
+PASS: unit/test-gattrib
+  CC       unit/test-bap.o
+  CCLD     unit/test-bap
+PASS: unit/test-bap
+  CC       unit/test-micp.o
+  CCLD     unit/test-micp
+PASS: unit/test-micp
+  CC       unit/test-bass.o
+  CCLD     unit/test-bass
+PASS: unit/test-bass
+  CC       unit/test-vcp.o
+  CCLD     unit/test-vcp
+PASS: unit/test-vcp
+  CC       unit/test-battery.o
+  CCLD     unit/test-battery
+PASS: unit/test-battery
+============================================================================
+Testsuite summary for bluez 5.85
+============================================================================
+# TOTAL: 31
+# PASS:  31
+# SKIP:  0
+# XFAIL: 0
+# FAIL:  0
+# XPASS: 0
+# ERROR: 0
+============================================================================

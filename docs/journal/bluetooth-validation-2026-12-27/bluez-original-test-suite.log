@@ -1,0 +1,177 @@
+==================================
+   bluez 5.83: ./test-suite.log
+==================================
+
+# TOTAL: 30
+# PASS:  29
+# SKIP:  0
+# XFAIL: 0
+# FAIL:  1
+# XPASS: 0
+# ERROR: 0
+
+.. contents:: :depth: 2
+
+FAIL: unit/test-vcp
+===================
+
+
+[1;39mVOCS/SR/SGGIT/SER/BV-01-C[0m - [0;30minit[0m
+[1;39mVOCS/SR/SGGIT/SER/BV-01-C[0m - [0;34msetup[0m
+[1;39mVOCS/SR/SGGIT/SER/BV-01-C[0m - [0;34msetup complete[0m
+[1;39mVOCS/SR/SGGIT/SER/BV-01-C[0m - [0;30mrun[0m
+[1;39mVOCS/SR/SGGIT/SER/BV-01-C[0m - [0;32mtest passed[0m
+[1;39mVOCS/SR/SGGIT/SER/BV-01-C[0m - [0;35mteardown[0m
+[1;39mVOCS/SR/SGGIT/SER/BV-01-C[0m - [0;35mteardown complete[0m
+[1;39mVOCS/SR/SGGIT/SER/BV-01-C[0m - [0;30mdone[0m
+
+[1;39mVOCS/SR/SGGIT/CHA/BV-01-C[0m - [0;30minit[0m
+[1;39mVOCS/SR/SGGIT/CHA/BV-01-C[0m - [0;34msetup[0m
+[1;39mVOCS/SR/SGGIT/CHA/BV-01-C[0m - [0;34msetup complete[0m
+[1;39mVOCS/SR/SGGIT/CHA/BV-01-C[0m - [0;30mrun[0m
+[1;39mVOCS/SR/SGGIT/CHA/BV-01-C[0m - [0;32mtest passed[0m
+[1;39mVOCS/SR/SGGIT/CHA/BV-01-C[0m - [0;35mteardown[0m
+[1;39mVOCS/SR/SGGIT/CHA/BV-01-C[0m - [0;35mteardown complete[0m
+[1;39mVOCS/SR/SGGIT/CHA/BV-01-C[0m - [0;30mdone[0m
+
+[1;39mVOCS/SR/SGGIT/CHA/BV-02-C[0m - [0;30minit[0m
+[1;39mVOCS/SR/SGGIT/CHA/BV-02-C[0m - [0;34msetup[0m
+[1;39mVOCS/SR/SGGIT/CHA/BV-02-C[0m - [0;34msetup complete[0m
+[1;39mVOCS/SR/SGGIT/CHA/BV-02-C[0m - [0;30mrun[0m
+[1;39mVOCS/SR/SGGIT/CHA/BV-02-C[0m - [0;32mtest passed[0m
+[1;39mVOCS/SR/SGGIT/CHA/BV-02-C[0m - [0;35mteardown[0m
+[1;39mVOCS/SR/SGGIT/CHA/BV-02-C[0m - [0;35mteardown complete[0m
+[1;39mVOCS/SR/SGGIT/CHA/BV-02-C[0m - [0;30mdone[0m
+
+[1;39mVOCS/SR/SGGIT/CHA/BV-03-C[0m - [0;30minit[0m
+[1;39mVOCS/SR/SGGIT/CHA/BV-03-C[0m - [0;34msetup[0m
+[1;39mVOCS/SR/SGGIT/CHA/BV-03-C[0m - [0;34msetup complete[0m
+[1;39mVOCS/SR/SGGIT/CHA/BV-03-C[0m - [0;30mrun[0m
+[1;39mVOCS/SR/SGGIT/CHA/BV-03-C[0m - [0;32mtest passed[0m
+[1;39mVOCS/SR/SGGIT/CHA/BV-03-C[0m - [0;35mteardown[0m
+[1;39mVOCS/SR/SGGIT/CHA/BV-03-C[0m - [0;35mteardown complete[0m
+[1;39mVOCS/SR/SGGIT/CHA/BV-03-C[0m - [0;30mdone[0m
+
+[1;39mVOCS/SR/SGGIT/CHA/BV-04-C[0m - [0;30minit[0m
+[1;39mVOCS/SR/SGGIT/CHA/BV-04-C[0m - [0;34msetup[0m
+[1;39mVOCS/SR/SGGIT/CHA/BV-04-C[0m - [0;34msetup complete[0m
+[1;39mVOCS/SR/SGGIT/CHA/BV-04-C[0m - [0;30mrun[0m
+[1;39mVOCS/SR/SGGIT/CHA/BV-04-C[0m - [0;32mtest passed[0m
+[1;39mVOCS/SR/SGGIT/CHA/BV-04-C[0m - [0;35mteardown[0m
+[1;39mVOCS/SR/SGGIT/CHA/BV-04-C[0m - [0;35mteardown complete[0m
+[1;39mVOCS/SR/SGGIT/CHA/BV-04-C[0m - [0;30mdone[0m
+
+[1;39mVOCS/SR/SGGIT/CP/BI-01-C[0m - [0;30minit[0m
+[1;39mVOCS/SR/SGGIT/CP/BI-01-C[0m - [0;34msetup[0m
+[1;39mVOCS/SR/SGGIT/CP/BI-01-C[0m - [0;34msetup complete[0m
+[1;39mVOCS/SR/SGGIT/CP/BI-01-C[0m - [0;30mrun[0m
+[1;39mVOCS/SR/SGGIT/CP/BI-01-C[0m - [0;32mtest passed[0m
+[1;39mVOCS/SR/SGGIT/CP/BI-01-C[0m - [0;35mteardown[0m
+[1;39mVOCS/SR/SGGIT/CP/BI-01-C[0m - [0;35mteardown complete[0m
+[1;39mVOCS/SR/SGGIT/CP/BI-01-C[0m - [0;30mdone[0m
+
+[1;39mVOCS/SR/SGGIT/CP/BI-02-C[0m - [0;30minit[0m
+[1;39mVOCS/SR/SGGIT/CP/BI-02-C[0m - [0;34msetup[0m
+[1;39mVOCS/SR/SGGIT/CP/BI-02-C[0m - [0;34msetup complete[0m
+[1;39mVOCS/SR/SGGIT/CP/BI-02-C[0m - [0;30mrun[0m
+[1;39mVOCS/SR/SGGIT/CP/BI-02-C[0m - [0;32mtest passed[0m
+[1;39mVOCS/SR/SGGIT/CP/BI-02-C[0m - [0;35mteardown[0m
+[1;39mVOCS/SR/SGGIT/CP/BI-02-C[0m - [0;35mteardown complete[0m
+[1;39mVOCS/SR/SGGIT/CP/BI-02-C[0m - [0;30mdone[0m
+
+[1;39mVOCS/SR/SGGIT/CP/BI-03-C[0m - [0;30minit[0m
+[1;39mVOCS/SR/SGGIT/CP/BI-03-C[0m - [0;34msetup[0m
+[1;39mVOCS/SR/SGGIT/CP/BI-03-C[0m - [0;34msetup complete[0m
+[1;39mVOCS/SR/SGGIT/CP/BI-03-C[0m - [0;30mrun[0m
+[1;39mVOCS/SR/SGGIT/CP/BI-03-C[0m - [0;32mtest passed[0m
+[1;39mVOCS/SR/SGGIT/CP/BI-03-C[0m - [0;35mteardown[0m
+[1;39mVOCS/SR/SGGIT/CP/BI-03-C[0m - [0;35mteardown complete[0m
+[1;39mVOCS/SR/SGGIT/CP/BI-03-C[0m - [0;30mdone[0m
+
+[1;39mVOCS/SR/SPE/BI-01-C[0m - [0;30minit[0m
+[1;39mVOCS/SR/SPE/BI-01-C[0m - [0;34msetup[0m
+[1;39mVOCS/SR/SPE/BI-01-C[0m - [0;34msetup complete[0m
+[1;39mVOCS/SR/SPE/BI-01-C[0m - [0;30mrun[0m
+[1;39mVOCS/SR/SPE/BI-01-C[0m - [0;32mtest passed[0m
+[1;39mVOCS/SR/SPE/BI-01-C[0m - [0;35mteardown[0m
+[1;39mVOCS/SR/SPE/BI-01-C[0m - [0;35mteardown complete[0m
+[1;39mVOCS/SR/SPE/BI-01-C[0m - [0;30mdone[0m
+
+[1;39mVOCS/SR/CP/BV-01-C[0m - [0;30minit[0m
+[1;39mVOCS/SR/CP/BV-01-C[0m - [0;34msetup[0m
+[1;39mVOCS/SR/CP/BV-01-C[0m - [0;34msetup complete[0m
+[1;39mVOCS/SR/CP/BV-01-C[0m - [0;30mrun[0m
+[1;39mVOCS/SR/CP/BV-01-C[0m - [0;32mtest passed[0m
+[1;39mVOCS/SR/CP/BV-01-C[0m - [0;35mteardown[0m
+[1;39mVOCS/SR/CP/BV-01-C[0m - [0;35mteardown complete[0m
+[1;39mVOCS/SR/CP/BV-01-C[0m - [0;30mdone[0m
+
+[1;39mAICS/SR/SGGIT/CHA/BV-01-C[0m - [0;30minit[0m
+[1;39mAICS/SR/SGGIT/CHA/BV-01-C[0m - [0;34msetup[0m
+[1;39mAICS/SR/SGGIT/CHA/BV-01-C[0m - [0;34msetup complete[0m
+[1;39mAICS/SR/SGGIT/CHA/BV-01-C[0m - [0;30mrun[0m
+[1;39mAICS/SR/SGGIT/CHA/BV-01-C[0m - [0;32mtest passed[0m
+[1;39mAICS/SR/SGGIT/CHA/BV-01-C[0m - [0;35mteardown[0m
+[1;39mAICS/SR/SGGIT/CHA/BV-01-C[0m - [0;35mteardown complete[0m
+[1;39mAICS/SR/SGGIT/CHA/BV-01-C[0m - [0;30mdone[0m
+
+[1;39mAICS/SR/SGGIT/CHA/BV-02-C[0m - [0;30minit[0m
+[1;39mAICS/SR/SGGIT/CHA/BV-02-C[0m - [0;34msetup[0m
+[1;39mAICS/SR/SGGIT/CHA/BV-02-C[0m - [0;34msetup complete[0m
+[1;39mAICS/SR/SGGIT/CHA/BV-02-C[0m - [0;30mrun[0m
+[1;39mAICS/SR/SGGIT/CHA/BV-02-C[0m - [0;32mtest passed[0m
+[1;39mAICS/SR/SGGIT/CHA/BV-02-C[0m - [0;35mteardown[0m
+[1;39mAICS/SR/SGGIT/CHA/BV-02-C[0m - [0;35mteardown complete[0m
+[1;39mAICS/SR/SGGIT/CHA/BV-02-C[0m - [0;30mdone[0m
+
+[1;39mAICS/SR/SGGIT/CHA/BV-03-C[0m - [0;30minit[0m
+[1;39mAICS/SR/SGGIT/CHA/BV-03-C[0m - [0;34msetup[0m
+[1;39mAICS/SR/SGGIT/CHA/BV-03-C[0m - [0;34msetup complete[0m
+[1;39mAICS/SR/SGGIT/CHA/BV-03-C[0m - [0;30mrun[0m
+[1;39mAICS/SR/SGGIT/CHA/BV-03-C[0m - [0;32mtest passed[0m
+[1;39mAICS/SR/SGGIT/CHA/BV-03-C[0m - [0;35mteardown[0m
+[1;39mAICS/SR/SGGIT/CHA/BV-03-C[0m - [0;35mteardown complete[0m
+[1;39mAICS/SR/SGGIT/CHA/BV-03-C[0m - [0;30mdone[0m
+
+[1;39mAICS/SR/SGGIT/CHA/BV-04-C[0m - [0;30minit[0m
+[1;39mAICS/SR/SGGIT/CHA/BV-04-C[0m - [0;34msetup[0m
+[1;39mAICS/SR/SGGIT/CHA/BV-04-C[0m - [0;34msetup complete[0m
+[1;39mAICS/SR/SGGIT/CHA/BV-04-C[0m - [0;30mrun[0m
+[1;39mAICS/SR/SGGIT/CHA/BV-04-C[0m - [0;32mtest passed[0m
+[1;39mAICS/SR/SGGIT/CHA/BV-04-C[0m - [0;35mteardown[0m
+[1;39mAICS/SR/SGGIT/CHA/BV-04-C[0m - [0;35mteardown complete[0m
+[1;39mAICS/SR/SGGIT/CHA/BV-04-C[0m - [0;30mdone[0m
+
+[1;39mAICS/SR/SGGIT/CHA/BV-05-C[0m - [0;30minit[0m
+[1;39mAICS/SR/SGGIT/CHA/BV-05-C[0m - [0;34msetup[0m
+[1;39mAICS/SR/SGGIT/CHA/BV-05-C[0m - [0;34msetup complete[0m
+[1;39mAICS/SR/SGGIT/CHA/BV-05-C[0m - [0;30mrun[0m
+[1;39mAICS/SR/SGGIT/CHA/BV-05-C[0m - [0;32mtest passed[0m
+[1;39mAICS/SR/SGGIT/CHA/BV-05-C[0m - [0;35mteardown[0m
+[1;39mAICS/SR/SGGIT/CHA/BV-05-C[0m - [0;35mteardown complete[0m
+[1;39mAICS/SR/SGGIT/CHA/BV-05-C[0m - [0;30mdone[0m
+
+[1;39mAICS/SR/SGGIT/CHA/BV-06-C[0m - [0;30minit[0m
+[1;39mAICS/SR/SGGIT/CHA/BV-06-C[0m - [0;34msetup[0m
+[1;39mAICS/SR/SGGIT/CHA/BV-06-C[0m - [0;34msetup complete[0m
+[1;39mAICS/SR/SGGIT/CHA/BV-06-C[0m - [0;30mrun[0m
+[1;39mAICS/SR/SGGIT/CHA/BV-06-C[0m - [0;32mtest passed[0m
+[1;39mAICS/SR/SGGIT/CHA/BV-06-C[0m - [0;35mteardown[0m
+[1;39mAICS/SR/SGGIT/CHA/BV-06-C[0m - [0;35mteardown complete[0m
+[1;39mAICS/SR/SGGIT/CHA/BV-06-C[0m - [0;30mdone[0m
+
+[1;39mAICS/SR/SGGIT/CP/BI-01-C[0m - [0;30minit[0m
+[1;39mAICS/SR/SGGIT/CP/BI-01-C[0m - [0;34msetup[0m
+[1;39mAICS/SR/SGGIT/CP/BI-01-C[0m - [0;34msetup complete[0m
+[1;39mAICS/SR/SGGIT/CP/BI-01-C[0m - [0;30mrun[0m
+[1;39mAICS/SR/SGGIT/CP/BI-01-C[0m - [0;32mtest passed[0m
+[1;39mAICS/SR/SGGIT/CP/BI-01-C[0m - [0;35mteardown[0m
+[1;39mAICS/SR/SGGIT/CP/BI-01-C[0m - [0;35mteardown complete[0m
+[1;39mAICS/SR/SGGIT/CP/BI-01-C[0m - [0;30mdone[0m
+
+[1;39mAICS/SR/SGGIT/CP/BI-02-C[0m - [0;30minit[0m
+[1;39mAICS/SR/SGGIT/CP/BI-02-C[0m - [0;34msetup[0m
+[1;39mAICS/SR/SGGIT/CP/BI-02-C[0m - [0;34msetup complete[0m
+[1;39mAICS/SR/SGGIT/CP/BI-02-C[0m - [0;30mrun[0m
+[1;39mAICS/SR/SGGIT/CP/BIFAIL unit/test-vcp (exit status: 139)
+
